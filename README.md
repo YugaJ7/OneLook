@@ -42,7 +42,7 @@ We are grateful for her visual style and aesthetic inspiration that shaped OneLo
 
 ## 🤝 Contributions & Credits
 
-This project is developed and maintained by [Your Name](https://github.com/yourusername).  
+This project is developed and maintained by [Yuga Jaiswal](https://github.com/YugaJ7).  
 Feel free to fork, contribute, or give feedback!
 
 ---
