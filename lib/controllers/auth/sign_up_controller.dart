@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
 
 class SignUpController extends GetxController {
-  final AuthRepository _authRepo = AuthRepository();
+  final AuthRepository _authRepo = Get.find();
 
   var fullNameController = TextEditingController();
   var emailController = TextEditingController();
@@ -37,6 +37,8 @@ class SignUpController extends GetxController {
   }
 
   void signUp() async {
+    if (isLoading.value) return;
+
     final name = fullNameController.text.trim();
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
@@ -63,7 +65,6 @@ class SignUpController extends GetxController {
 
     try {
       await _authRepo.signUp(name: name, email: email, password: password);
-      _authRepo.cacheUserId();
       // Navigate to navbar after success
       Get.offAllNamed('/navbar');
     } catch (e) {

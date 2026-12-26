@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Needed by Firebase and Google Fonts in release builds. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="OneLook"
         android:name="${applicationName}"

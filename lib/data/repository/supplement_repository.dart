@@ -18,61 +18,71 @@ class SupplementRepository {
 
   // Fetch only supplements that are still active (endDate >= today)
   Future<List<Map<String, dynamic>>> getActiveSupplements() async {
-    try {
-      final userId = Get.find<AuthRepository>().currentUserId;
-      if (userId != null) {
-        final today = DateTime.now();
-        final snapshot = await _firestore
-            .collection('users')
-            .doc(userId)
-            .collection('supplements')
-            .where('endDate', isGreaterThanOrEqualTo: today.toIso8601String())
-            .get();
-        return snapshot.docs.map((doc) {
-          return {
-            'supplement': SupplementModel.fromMap(doc.data()),
-            'docId': doc.id,
-          };
-        }).toList();
-      } else {
-        throw Exception("User not logged in");
+    final userId = Get.find<AuthRepository>().currentUserId;
+    if (userId == null) throw Exception("User not logged in");
+
+    final today = DateTime.now();
+    final snapshot = await _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('supplements')
+        .where('endDate', isGreaterThanOrEqualTo: today.toIso8601String())
+        .get();
+
+    final supplements = <Map<String, dynamic>>[];
+    for (final doc in snapshot.docs) {
+      try {
+        supplements.add({
+          'supplement': SupplementModel.fromMap(doc.data()),
+          'docId': doc.id,
+        });
+      } catch (e) {
+        // One unreadable document shouldn't hide all the others.
+        log("Skipping supplement ${doc.id}: $e");
       }
-    } catch (e) {
-      log(e.toString());
-      return [];
     }
+    return supplements;
   }
+
+  // Each update rewrites the whole tracking list, so the next one must not read
+  // it until the previous one has been issued.
+  Future<void> _lastIssued = Future.value();
 
   // Update the status of supplement
   Future<void> updateTracking(
       String docId, int index, String doseKey, bool newValue) async {
-    try {
-      final userId = Get.find<AuthRepository>().currentUserId;
-      if (userId != null) {
-        final docRef = _firestore
-            .collection('users')
-            .doc(userId)
-            .collection('supplements')
-            .doc(docId);
-        final doc = await docRef.get();
+    final issued = _lastIssued
+        .then((_) => _issueTrackingUpdate(docId, index, doseKey, newValue));
+    _lastIssued = issued.then((_) {}, onError: (_) {});
+    await (await issued).confirmed;
+  }
 
-        if (doc.exists) {
-          final data = doc.data()!;
-          List<Map<String, bool>> tracking = List<Map<String, bool>>.from(
-              (data['tracking'] ?? []).map((e) => Map<String, bool>.from(e)));
+  // Returns once the write is issued. Offline, `confirmed` stays pending, so
+  // it's wrapped in a record to keep it from being awaited here.
+  Future<({Future<void> confirmed})> _issueTrackingUpdate(
+      String docId, int index, String doseKey, bool newValue) async {
+    final userId = Get.find<AuthRepository>().currentUserId;
+    if (userId == null) throw Exception("User not logged in");
 
-          if (index < tracking.length) {
-            tracking[index][doseKey] = newValue;
-            await docRef.update({'tracking': tracking});
-          }
-        } else {
-          log("Document with ID $docId does not exist.");
-        }
-      } else {
-        throw Exception("User not logged in");
-      }
-    } catch (e) {
-      log("Error updating tracking: $e");
+    final docRef = _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('supplements')
+        .doc(docId);
+    final data = (await docRef.get()).data();
+    if (data == null) throw Exception("Supplement $docId does not exist");
+
+    final tracking = [
+      for (final day in data['tracking'] as List) Map<String, bool>.from(day)
+    ];
+    if (index >= tracking.length) {
+      throw Exception("Supplement $docId has no day $index");
     }
+
+    final updated = [
+      for (int i = 0; i < tracking.length; i++)
+        i == index ? {...tracking[i], doseKey: newValue} : tracking[i]
+    ];
+    return (confirmed: docRef.update({'tracking': updated}));
   }
 }

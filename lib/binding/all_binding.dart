@@ -14,8 +14,8 @@ import 'package:onelook/data/repository/auth_repository.dart';
 class InitialBinding implements Bindings {
   @override
   void dependencies() {
-    Get.put<AuthRepository>(AuthRepository(), permanent: true); 
     Get.put<UserController>(UserController(), permanent: true);
+    Get.put<AuthRepository>(AuthRepository(), permanent: true);
   }
 }
 

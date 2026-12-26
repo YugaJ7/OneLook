@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import '../../components/style/button.dart';
 import '../../components/widgets/buttons/elevated_button.dart';
+import '../../components/widgets/common/fill_scroll_view.dart';
 import '../../controllers/auth/newpass_controller.dart';
 import '../../components/style/text.dart';
 import '../../constants/app_color.dart';
@@ -131,37 +132,33 @@ class ConfirmScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: MediaQuery.of(context).size.height * 0.2),
-            Center(child: SvgPicture.asset('assets/login_sign/password.svg')),
-            SizedBox(height: 40),
-            Center(
-              child: Text(
-                "Your password has been changed",
-                style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                    .headline2,
-                textAlign: TextAlign.center,
-              ),
+      body: FillScrollView(
+        top: [
+          SizedBox(height: MediaQuery.of(context).size.height * 0.2),
+          Center(child: SvgPicture.asset('assets/login_sign/password.svg')),
+          SizedBox(height: 40),
+          Center(
+            child: Text(
+              "If this e-mail has an account, we've sent it a link to change the password",
+              style:
+                  TextStyles.withColor(textcolor: AppColors.deepBlue).headline2,
+              textAlign: TextAlign.center,
             ),
-            Spacer(),
-            SizedBox(
-              height: 60,
-              width: double.infinity,
-              child: CustomElevatedButton(
-                text: 'Log in',
-                buttonStyle: ButtonStyles.buttonprimary,
-                textStyle: TextStyles.buttontext1,
-                onPressed: () => Get.offAllNamed('/navbar'),
-              ),
+          ),
+        ],
+        bottom: [
+          SizedBox(
+            height: 60,
+            width: double.infinity,
+            child: CustomElevatedButton(
+              text: 'Log in',
+              buttonStyle: ButtonStyles.buttonprimary,
+              textStyle: TextStyles.buttontext1,
+              onPressed: () => Get.offAllNamed('/login'),
             ),
-            SizedBox(height: 40),
-          ],
-        ),
+          ),
+          SizedBox(height: 40),
+        ],
       ),
     );
   }

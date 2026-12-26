@@ -18,15 +18,7 @@ class UserController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _auth.authStateChanges().listen((User? user) {
-      _currentUser.value = user;
-      if (user != null) {
-        _loadUserName(user.uid);
-      } else {
-        _userName.value = '';
-        _userEmail.value = '';
-      }
-    });
+    _auth.authStateChanges().listen(setUserData);
   }
 
   //Set user data after login/signup

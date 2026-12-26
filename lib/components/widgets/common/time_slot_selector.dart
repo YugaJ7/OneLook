@@ -58,10 +58,10 @@ class TimeSlotSelector extends StatelessWidget {
                   borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                 ),
                 builder: (_) => CustomTimeBottomSheet(
-                  customHour: controller.customHour,
-                  customMinute: controller.customMinute,
-                  isCustomTimeSelected: controller.isCustomTimeSelected[index],
-                  selectedTimeOption: controller.selectedTimeOptions[index],
+                  initialHour: controller.customHour.value,
+                  initialMinute: controller.customMinute.value,
+                  onConfirm: (hour, minute) =>
+                      controller.setCustomTime(index, hour, minute),
                 ),
               );
             },

@@ -1,23 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:onelook/constants/app_color.dart';
 import 'package:onelook/components/style/text.dart';
 import 'package:onelook/components/widgets/common/duration_picker.dart';
 
 class CustomTimeBottomSheet extends StatefulWidget {
-  final RxInt customHour;
-final RxInt customMinute;
-final RxBool isCustomTimeSelected;
-final RxString selectedTimeOption;
+  final int initialHour;
+  final int initialMinute;
+  final void Function(int hour, int minute) onConfirm;
 
-const CustomTimeBottomSheet({
-  super.key,
-  required this.customHour,
-  required this.customMinute,
-  required this.isCustomTimeSelected,
-  required this.selectedTimeOption,
-});
-
+  const CustomTimeBottomSheet({
+    super.key,
+    required this.initialHour,
+    required this.initialMinute,
+    required this.onConfirm,
+  });
 
   @override
   State<CustomTimeBottomSheet> createState() => _CustomTimeBottomSheetState();
@@ -30,8 +26,8 @@ class _CustomTimeBottomSheetState extends State<CustomTimeBottomSheet> {
   @override
   void initState() {
     super.initState();
-    selectedHour = widget.customHour.value;
-    selectedMinute = widget.customMinute.value;
+    selectedHour = widget.initialHour;
+    selectedMinute = widget.initialMinute;
   }
 
   @override
@@ -57,10 +53,7 @@ class _CustomTimeBottomSheetState extends State<CustomTimeBottomSheet> {
                       .headline3),
               GestureDetector(
                 onTap: () {
-                  widget.customHour.value = selectedHour;
-                  widget.customMinute.value = selectedMinute;
-                  widget.isCustomTimeSelected.value = true;
-                  widget.selectedTimeOption.value = "Custom";
+                  widget.onConfirm(selectedHour, selectedMinute);
                   Navigator.of(context).pop();
                 },
                 child: const Icon(Icons.check,

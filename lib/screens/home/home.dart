@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -82,9 +84,9 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                   SizedBox(height: 20),
-                  Text('Hi ${controller.userController.userName}!',
+                  Obx(() => Text('Hi ${controller.userController.userName}!',
                       style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                          .headline1),
+                          .headline1)),
                   SizedBox(height: 40),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -101,8 +103,8 @@ class HomeScreen extends StatelessWidget {
             ),
             // Health Stats Cards
             SizedBox(
-              height:
-                  screenHeight * 0.18, 
+              // The cards need at least this much for a two-line title.
+              height: max(screenHeight * 0.18, 150),
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.only(
@@ -117,7 +119,7 @@ class HomeScreen extends StatelessWidget {
                     child: StatsCard(
                       title: stat['title'],
                       rate: stat['rate'],
-                      onPressed: () {}, 
+                      onPressed: () {},
                       icon: stat['icon'],
                       color: stat['color'],
                     ),
@@ -252,15 +254,17 @@ class HomeScreen extends StatelessWidget {
                     return ListView.builder(
                       shrinkWrap: true,
                       physics: NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.zero, 
+                      padding: EdgeInsets.zero,
                       itemCount: controller.todayDoses.length,
                       itemBuilder: (context, index) {
-                        final TodayDoseItem supplement = controller.todayDoses[index];
+                        final TodayDoseItem supplement =
+                            controller.todayDoses[index];
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 12.0),
                           child: SupplementTaskCard(
                             title: supplement.name,
-                            subtitle: '${supplement.amount} ${supplement.form} ${supplement.meal.toLowerCase()} at ${supplement.time}',
+                            subtitle:
+                                '${supplement.amount} ${supplement.form} ${supplement.meal.toLowerCase()} at ${supplement.time}',
                             icon: supplement.form,
                             isChecked: supplement.isChecked,
                             onChecked: () {

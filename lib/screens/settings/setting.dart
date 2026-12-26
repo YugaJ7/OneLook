@@ -34,7 +34,7 @@ class SettingScreen extends StatelessWidget {
                   onTap: () => Get.toNamed('/activity_manager'),
                 ),
                 MenuOption(
-                  text: 'Notification Stettings',
+                  text: 'Notification Settings',
                   textStyle: TextStyles.withColor(textcolor: AppColors.deepBlue)
                       .headline3,
                   prefixIcon: 'assets/settings/notification.png',
