@@ -11,8 +11,8 @@ class SplashController extends GetxController with GetTickerProviderStateMixin {
   final showText = false.obs;
   final showStartButton = false.obs;
 
-  final AuthRepository _authRepo = AuthRepository();
-  final UserController _user = UserController();
+  final AuthRepository _authRepo = Get.find();
+  final UserController _user = Get.find();
 
   @override
   void onInit() {
@@ -51,7 +51,6 @@ class SplashController extends GetxController with GetTickerProviderStateMixin {
     await Future.delayed(const Duration(seconds: 1));
 
     if (_authRepo.isLoggedIn) {
-      _authRepo.cacheUserId();
       _user.setUserData(_authRepo.currentUser);
       Get.offAllNamed('/navbar');
     } else {

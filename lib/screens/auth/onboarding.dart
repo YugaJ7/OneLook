@@ -20,8 +20,7 @@ class OnboardingScreen extends StatelessWidget {
         children: [
           Column(
             children: [
-              SizedBox(
-                height: MediaQuery.of(context).size.height * 0.8,
+              Expanded(
                 child: PageView.builder(
                   controller: controller.pageController,
                   onPageChanged: controller.setCurrentPage,
@@ -50,8 +49,9 @@ class OnboardingScreen extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.all(20.0),
+              SafeArea(
+                top: false,
+                minimum: const EdgeInsets.all(20.0),
                 child: Obx(() => Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
@@ -107,7 +107,7 @@ class OnboardingPage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SvgPicture.asset(image),
+          Flexible(child: SvgPicture.asset(image)),
           SizedBox(height: 40),
           Text(
             title,

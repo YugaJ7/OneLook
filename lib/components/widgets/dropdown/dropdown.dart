@@ -7,6 +7,8 @@ class CustomDropdown extends StatefulWidget {
   final String label;
   final List<String> options;
   final RxString selected;
+
+  /// Decides what to select when an option is tapped. By default, the option.
   final void Function(String)? onChanged;
 
   const CustomDropdown({
@@ -76,9 +78,12 @@ class _CustomDropdownState extends State<CustomDropdown> {
                       ),
                     InkWell(
                       onTap: () {
-                        widget.selected.value = option;
-                        widget.onChanged?.call(option);
                         expanded.value = false;
+                        if (widget.onChanged != null) {
+                          widget.onChanged!(option);
+                        } else {
+                          widget.selected.value = option;
+                        }
                       },
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

@@ -6,7 +6,9 @@ import 'package:onelook/screens/settings/setting.dart';
 
 class NavbarData {
   // List of screens
-  static final List<Widget> screens = [
+  // Built on demand: HomeScreen looks up its controller, which is replaced
+  // whenever the navbar route is opened again.
+  static List<Widget> get screens => [
     HomeScreen(),
     const ActivityScreen(),
     const ProgressScreen(),

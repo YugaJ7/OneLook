@@ -2,29 +2,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:onelook/controllers/user_controller.dart';
+import 'package:onelook/data/utils/firestore_write.dart';
 
 class AuthRepository {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  String? _cachedUserId;
   bool get isLoggedIn => _auth.currentUser != null;
   User? get currentUser => _auth.currentUser;
-  String? get currentUserId {
-    if (_cachedUserId != null) return _cachedUserId;
-
-    final user = _auth.currentUser;
-    if (user != null) {
-      _cachedUserId = user.uid;
-    }
-    return _cachedUserId;
-  }
-
-  AuthRepository() {
-    _auth.authStateChanges().listen((User? user) {
-      Get.find<UserController>().setUserData(user);
-    });
-  }
+  String? get currentUserId => _auth.currentUser?.uid;
 
   // SIGN UP with Email & Password + Save Name
   Future<User?> signUp({
@@ -41,15 +27,15 @@ class AuthRepository {
       final user = userCredential.user;
       if (user != null) {
         await user.updateDisplayName(name);
-        await _firestore.collection('users').doc(user.uid).set({
+        await confirmWrite(_firestore.collection('users').doc(user.uid).set({
           'profile': {
             'name': name,
             'email': email,
             'age': null,
             'gender': null,
           }
-        });
-         Get.find<UserController>().setUserData(user);
+        }));
+        Get.find<UserController>().setUserData(user);
         return user;
       }
       return null;
@@ -70,7 +56,7 @@ class AuthRepository {
         email: email,
         password: password,
       );
-       Get.find<UserController>().setUserData(userCredential.user);
+      Get.find<UserController>().setUserData(userCredential.user);
       return userCredential.user;
     } on FirebaseAuthException catch (e) {
       throw _handleFirebaseAuthError(e);
@@ -79,17 +65,20 @@ class AuthRepository {
     }
   }
 
+  // Email a link for choosing a new password
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      // Don't reveal which addresses have an account.
+      if (e.code == 'user-not-found') return;
+      throw _handleFirebaseAuthError(e);
+    }
+  }
+
   // CHECK if user is already logged in
   User? getCurrentUser() {
     return _auth.currentUser;
-  }
-
-  // Call this after login/signup
-  void cacheUserId() {
-    final user = _auth.currentUser;
-    if (user != null) {
-      _cachedUserId = user.uid;
-    }
   }
 
   // LOGOUT
@@ -109,6 +98,13 @@ class AuthRepository {
         return Exception('No user found with this email.');
       case 'wrong-password':
         return Exception('Incorrect password.');
+      case 'invalid-credential':
+      case 'invalid-login-credentials':
+        return Exception('Incorrect email or password.');
+      case 'network-request-failed':
+        return Exception('No internet connection. Please try again.');
+      case 'too-many-requests':
+        return Exception('Too many attempts. Please try again later.');
       case 'email-already-in-use':
         return Exception('Email already registered.');
       case 'weak-password':

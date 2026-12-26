@@ -8,7 +8,7 @@ class TodayDoseItem {
   final bool? reminderAfter; 
   final int doseIndex;
   final String time;
-  bool isChecked; 
+  final bool isChecked;
   final int dayIndex;
 
   TodayDoseItem({
@@ -24,4 +24,18 @@ class TodayDoseItem {
     required this.isChecked,
     required this.dayIndex,
   });
+
+  TodayDoseItem copyWith({required bool isChecked}) => TodayDoseItem(
+        docId: docId,
+        name: name,
+        form: form,
+        meal: meal,
+        amount: amount,
+        reminderBefore: reminderBefore,
+        reminderAfter: reminderAfter,
+        doseIndex: doseIndex,
+        time: time,
+        isChecked: isChecked,
+        dayIndex: dayIndex,
+      );
 }

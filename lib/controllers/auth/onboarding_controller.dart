@@ -37,4 +37,10 @@ class OnboardingController extends GetxController {
       Get.offNamed('/login');
     }
   }
+
+  @override
+  void onClose() {
+    pageController.dispose();
+    super.onClose();
+  }
 }

@@ -23,6 +23,7 @@ class MenuOption extends StatelessWidget {
       SizedBox(
         height: MediaQuery.of(context).size.height * 0.08,
         child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             prefixIcon != null

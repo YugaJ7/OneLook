@@ -7,7 +7,7 @@ import 'package:onelook/screens/auth/onboarding.dart';
 import 'package:onelook/screens/auth/sign_up.dart';
 import 'package:onelook/screens/auth/login.dart';
 import 'package:onelook/screens/auth/forgot.dart';
-import 'package:onelook/screens/auth/new_pass.dart';
+import 'package:onelook/screens/auth/new_pass.dart' show ConfirmScreen;
 import 'package:onelook/components/navbar/navbar.dart';
 import 'package:onelook/screens/home/add_activity.dart';
 import 'package:onelook/screens/home/add_supplement.dart';
@@ -58,7 +58,6 @@ class MyApp extends StatelessWidget {
             page: () => AddActivityScreen(),
             binding: AddActivityBinding()
             ),
-        GetPage(name: '/newpassword', page: () => NewPassScreen()),
         GetPage(name: '/confirm', page: () => ConfirmScreen()),
         GetPage(name: '/navbar', page: () => Navbar(), binding: NavbarBinding()),
         GetPage(name: '/activity_manager', page: () => ActivityManagerScreen()),

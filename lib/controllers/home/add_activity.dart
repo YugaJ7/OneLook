@@ -2,10 +2,17 @@ import 'package:get/get.dart';
 import 'package:onelook/data/models/activity_model.dart';
 import 'package:onelook/data/repository/activity_repository.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
+import 'package:onelook/data/utils/firestore_write.dart';
+import 'package:onelook/data/utils/time_formatter.dart';
 
 class AddActivityController extends GetxController {
-  final _repo = ActivityRepository();
-  
+  AddActivityController({ActivityRepository? repository})
+      : _repo = repository ?? ActivityRepository();
+
+  final ActivityRepository _repo;
+
+  final isSaving = false.obs;
+
   final isReminderBeforeTimeChecked = false.obs;
   final isReminderAfterTimeChecked = false.obs;
 
@@ -44,43 +51,54 @@ class AddActivityController extends GetxController {
     return "$h:$m";
   }
 
-  String get customTimeDisplay {
-    final h = customHour.value;
-    final m = customMinute.value;
-    final isAm = h < 12;
-    final formattedHour =
-        (h % 12 == 0 ? 12 : h % 12).toString().padLeft(2, '0');
-    final formattedMinute = m.toString().padLeft(2, '0');
-    return "$formattedHour:$formattedMinute ${isAm ? 'AM' : 'PM'}";
+  String get customTimeDisplay =>
+      TimeFormatter.toAmPm(customHour.value, customMinute.value);
+
+  void setCustomTime(int hour, int minute) {
+    customHour.value = hour;
+    customMinute.value = minute;
+    isCustomTimeSelected.value = true;
+    selectedTimeOption.value = "Custom";
   }
 
   void submitActivity() async {
-  if (selectedFormIndex.value < 0 || selectedTimeOption.value.isEmpty) {
-    Get.snackbar("Error", "Please select an activity and time.");
-    return;
-  }
+    if (isSaving.value) return;
 
-  final activitydata = ActivityModel(
-    form: activity[selectedFormIndex.value]["label"]!,
-    timeOfDay: selectedTimeOption.value,
-    customTime: customTimeFormatted,
-    duration: "${durationHour.value}h ${durationMinute.value}m",
-    reminderBefore: isReminderBeforeTimeChecked.value,
-    reminderAfter: isReminderAfterTimeChecked.value,
-    createdAt: DateTime.now(),
-  );
-
-  try {
-    final userId = Get.find<AuthRepository>().currentUserId;
-    if (userId != null) {
-      await _repo.addActivity(userId, activitydata);
-      Get.back();
-      Get.snackbar("Success", "Activity added successfully");
-    } else {
-      Get.snackbar("Error", "User not authenticated");
+    if (selectedFormIndex.value < 0 || selectedTimeOption.value.isEmpty) {
+      Get.snackbar("Error", "Please select an activity and time.");
+      return;
     }
-  } catch (e) {
-    Get.snackbar("Error", "Failed to save activity: $e");
+
+    final activitydata = ActivityModel(
+      form: activity[selectedFormIndex.value]["label"]!,
+      timeOfDay: selectedTimeOption.value,
+      customTime: customTimeFormatted,
+      duration: "${durationHour.value}h ${durationMinute.value}m",
+      reminderBefore: isReminderBeforeTimeChecked.value,
+      reminderAfter: isReminderAfterTimeChecked.value,
+      createdAt: DateTime.now(),
+    );
+
+    isSaving.value = true;
+    try {
+      final userId = Get.find<AuthRepository>().currentUserId;
+      if (userId != null) {
+        final isSynced =
+            await confirmWrite(_repo.addActivity(userId, activitydata));
+        // closeOverlays: Get.back() would only dismiss an open snackbar.
+        if (!isClosed) Get.back(closeOverlays: true);
+        Get.snackbar(
+            "Success",
+            isSynced
+                ? "Activity added successfully"
+                : "Activity saved on this device. It will sync when you're online.");
+      } else {
+        Get.snackbar("Error", "User not authenticated");
+      }
+    } catch (e) {
+      Get.snackbar("Error", "Failed to save activity: $e");
+    } finally {
+      isSaving.value = false;
+    }
   }
-}
 }
