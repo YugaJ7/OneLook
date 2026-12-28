@@ -1,3 +1,4 @@
+import 'package:onelook/data/utils/number_label.dart';
 import 'package:onelook/data/utils/parse.dart';
 
 enum GoalKind {
@@ -74,6 +75,11 @@ class Goal {
   }
 
   String get title => '${range.label} ${kind.title} Goal';
+
+  /// "10 000" for steps, "500 kcal" otherwise.
+  String get targetLabel => kind == GoalKind.walking
+      ? formatThousands(target)
+      : '${formatThousands(target)} ${kind.unit}';
 
   Goal copyWith({int? target}) => Goal(
         id: id,

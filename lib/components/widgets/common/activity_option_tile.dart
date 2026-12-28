@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:onelook/components/design/page_insets.dart';
 import 'package:onelook/components/style/text.dart';
 import 'package:onelook/constants/app_color.dart';
 
@@ -44,11 +45,15 @@ class ActivityOptionTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            label,
-            style: TextStyles.withColor(
-              textcolor: selected ? AppColors.deepBlue : AppColors.darkGrey,
-            ).bodytext3.copyWith(fontWeight: FontWeight.w700),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              textScaler: labelScaler(context),
+              style: TextStyles.withColor(
+                textcolor: selected ? AppColors.deepBlue : AppColors.darkGrey,
+              ).bodytext3Bold,
+            ),
           ),
         ],
       ),

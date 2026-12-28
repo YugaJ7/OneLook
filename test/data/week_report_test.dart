@@ -63,7 +63,34 @@ void main() {
     test('grows when values exceed default bounds', () {
       final scale = WeekAxisScale.forMetric(HealthMetric.breathRate, [30]);
       expect(scale.max, greaterThanOrEqualTo(30));
-      expect(scale.ticks.last, greaterThanOrEqualTo(30));
+      expect(scale.ticks, [6, 12, 18, 24]);
+    });
+
+    test('keeps the scale of the design for usual values', () {
+      final scale =
+          WeekAxisScale.forMetric(HealthMetric.heartRate, [52, 47, 99]);
+      expect((scale.min, scale.max), (38.5, 108));
+      expect(scale.ticks, [40, 60, 80, 100]);
+    });
+
+    test('leaves out ticks when there is no room for all of them', () {
+      final scale = WeekAxisScale.forMetric(HealthMetric.heartRate, [30, 220]);
+      expect(scale.min, lessThanOrEqualTo(30));
+      expect(scale.max, greaterThanOrEqualTo(220));
+      expect(scale.ticks.length, lessThanOrEqualTo(6));
+    });
+
+    test('gives every doubling of the blood pressure the same space', () {
+      final scale =
+          WeekAxisScale.forMetric(HealthMetric.bloodPressure, [120, 80]);
+      final low = scale.fractionOf(100) - scale.fractionOf(50);
+      final high = scale.fractionOf(200) - scale.fractionOf(100);
+      expect(low, closeTo(high, .001));
+      expect(scale.fractionOf(45), lessThan(0));
+      final wider =
+          WeekAxisScale.forMetric(HealthMetric.bloodPressure, [240, 45]);
+      expect(wider.fractionOf(45), greaterThanOrEqualTo(0));
+      expect(wider.fractionOf(240), lessThanOrEqualTo(1));
     });
   });
 }

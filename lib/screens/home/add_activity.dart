@@ -28,6 +28,7 @@ class AddActivityScreen extends StatelessWidget {
           else
             FormSection(
               title: 'Choose the type of activity',
+              gapAbove: 12,
               child: Obx(() => ActivityGrid(
                     selected: controller.selectedForm.value,
                     onSelect: (kind) =>
@@ -36,6 +37,7 @@ class AddActivityScreen extends StatelessWidget {
             ),
           FormSection(
             title: 'Time of day',
+            gapBelow: 12,
             child: Obx(() => TimeOfDayField(
                   selected: controller.selectedTimeOption.value,
                   customLabel: controller.customTimeLabel,
@@ -49,6 +51,8 @@ class AddActivityScreen extends StatelessWidget {
             title: 'Activity duration',
             hint: '(hours/minutes)',
             showDivider: false,
+            gapAbove: 12,
+            gapBelow: 40,
             child: DurationPicker(
               initialHour: controller.duration.value.inHours.clamp(0, 23),
               initialMinute: controller.duration.value.inMinutes % 60,
@@ -64,8 +68,9 @@ class AddActivityScreen extends StatelessWidget {
       );
 
   Widget _buildHeader(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: const EdgeInsets.only(top: 20, bottom: 40),
         child: Stack(
+          clipBehavior: Clip.none,
           children: [
             Center(
               child: Column(
@@ -86,7 +91,7 @@ class AddActivityScreen extends StatelessWidget {
                           color: AppColors.purplePlum),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   Text(controller.selectedForm.value,
                       style: TextStyles.withColor(textcolor: AppColors.deepBlue)
                           .headline2),
@@ -94,8 +99,8 @@ class AddActivityScreen extends StatelessWidget {
               ),
             ),
             Positioned(
-              right: 0,
-              top: 20,
+              right: -4,
+              top: 23,
               child: IconButton(
                 tooltip: 'Delete activity',
                 icon: const AppIcon('bin', color: AppColors.purplePlum),

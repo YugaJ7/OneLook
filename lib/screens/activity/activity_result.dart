@@ -6,6 +6,7 @@ import 'package:onelook/constants/app_color.dart';
 import 'package:onelook/controllers/activity/timer_controller.dart';
 import 'package:onelook/controllers/home/navbar_controller.dart';
 import 'package:onelook/data/models/goal.dart';
+import 'package:onelook/data/utils/number_label.dart';
 import 'package:onelook/data/utils/progress.dart';
 import 'package:onelook/screens/manager/changes_saved.dart';
 
@@ -72,7 +73,7 @@ class _ResultCard extends StatelessWidget {
       children: [
         Container(
           margin: const EdgeInsets.only(top: 16),
-          padding: const EdgeInsets.fromLTRB(20, 36, 20, 12),
+          padding: const EdgeInsets.fromLTRB(20, 32, 20, 12),
           decoration: BoxDecoration(
             color: AppColors.white,
             borderRadius: BorderRadius.circular(10),

@@ -60,7 +60,7 @@ class ProgressScreen extends StatelessWidget {
                           ],
                         ],
                       )),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 20),
                   Obx(() => AppButton(
                         label: 'Download report',
                         variant: AppButtonVariant.secondary,

@@ -6,6 +6,7 @@ import 'package:onelook/components/form/form_section.dart';
 import 'package:onelook/components/form/reminder_fields.dart';
 import 'package:onelook/components/form/time_of_day_field.dart';
 import 'package:onelook/components/widgets/common/circle_selector.dart';
+import 'package:onelook/components/widgets/common/horizontal_options.dart';
 import 'package:onelook/components/widgets/common/form_option_tile.dart';
 import 'package:onelook/components/widgets/dialog/confirm_delete.dart';
 import 'package:onelook/components/widgets/dropdown/dropdown.dart';
@@ -71,6 +72,8 @@ class AddSupplementScreen extends StatelessWidget {
           FormSection(
             title: 'Taking with meals',
             showDivider: false,
+            gapAbove: 0,
+            gapBelow: 12,
             child: _buildMeals(),
           ),
           ReminderFields(
@@ -101,30 +104,25 @@ class AddSupplementScreen extends StatelessWidget {
         ],
       );
 
-  Widget _buildForms() => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Obx(() {
-          final selected = controller.selectedFormIndex.value;
-          return Row(children: [
-            for (final (index, form) in controller.supplementForms.indexed)
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: FormOptionTile(
-                  icon: form,
-                  label: form.capitalizeFirst!,
-                  selected: index == selected,
-                  onTap: () => controller.selectedFormIndex.value = index,
-                ),
-              ),
-          ]);
-        }),
-      );
+  Widget _buildForms() => Obx(() {
+        final selected = controller.selectedFormIndex.value;
+        return HorizontalOptions(children: [
+          for (final (index, form) in controller.supplementForms.indexed)
+            FormOptionTile(
+              icon: form,
+              label: form.capitalizeFirst!,
+              selected: index == selected,
+              onTap: () => controller.selectedFormIndex.value = index,
+            ),
+        ]);
+      });
 
   Widget _buildTime(int index) => FormSection(
         title: 'Time of day',
         hint: controller.selectedTimeOptions.length == 1
             ? null
             : '(Dose ${index + 1})',
+        gapBelow: 12,
         child: Obx(() {
           final time = controller.selectedTimeOptions[index].value;
           return TimeOfDayField(
@@ -141,23 +139,17 @@ class AddSupplementScreen extends StatelessWidget {
         }),
       );
 
-  Widget _buildMeals() => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Obx(() {
-          final selected = controller.selectedMealOption.value;
-          return Row(children: [
-            for (final meal in controller.mealOptions)
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: ChoicePill(
-                  label: meal,
-                  selected: meal == selected,
-                  onTap: () => controller.selectedMealOption.value = meal,
-                ),
-              ),
-          ]);
-        }),
-      );
+  Widget _buildMeals() => Obx(() {
+        final selected = controller.selectedMealOption.value;
+        return HorizontalOptions(children: [
+          for (final meal in controller.mealOptions)
+            ChoicePill(
+              label: meal == 'With meal' ? 'During the meal' : meal,
+              selected: meal == selected,
+              onTap: () => controller.selectedMealOption.value = meal,
+            ),
+        ]);
+      });
 
   List<Widget> _buildActions(BuildContext context) => [
         Obx(() => AppButton(

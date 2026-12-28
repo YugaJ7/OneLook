@@ -27,7 +27,7 @@ class ChoicePill extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Container(
               constraints: const BoxConstraints(minHeight: 32),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
               decoration: BoxDecoration(
                 color: AppColors.lilacPetalsDark,
                 borderRadius: BorderRadius.circular(20),
@@ -38,10 +38,8 @@ class ChoicePill extends StatelessWidget {
               ),
               child: Text(
                 label,
-                style: TextStyles.withColor(
-                        textcolor:
-                            selected ? AppColors.deepBlue : AppColors.darkGrey)
-                    .bodytext3Bold,
+                style: TextStyles.buttontext2.copyWith(
+                    color: selected ? AppColors.deepBlue : AppColors.darkGrey),
               ),
             ),
           ),

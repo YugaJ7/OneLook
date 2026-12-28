@@ -7,7 +7,7 @@ class ProgressRing extends StatelessWidget {
   final double value;
   final double size;
 
-  const ProgressRing({super.key, required this.value, this.size = 36});
+  const ProgressRing({super.key, required this.value, this.size = 32});
 
   @override
   Widget build(BuildContext context) {

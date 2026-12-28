@@ -16,3 +16,27 @@ class CloseIconButton extends StatelessWidget {
         icon: const AppIcon('close', size: 40),
       );
 }
+
+/// The space above a title, with a [CloseIconButton] in the corner. The button
+/// starts slightly above it, level with the bottom of the status bar.
+class CloseHeader extends StatelessWidget {
+  final double height;
+  final VoidCallback? onClose;
+  final Widget? leading;
+
+  const CloseHeader(
+      {super.key, required this.height, this.onClose, this.leading});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: height,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            if (leading != null) Positioned(left: 26, top: -3, child: leading!),
+            Positioned(
+                right: 20, top: -8, child: CloseIconButton(onPressed: onClose)),
+          ],
+        ),
+      );
+}

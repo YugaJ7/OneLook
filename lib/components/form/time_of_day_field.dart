@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onelook/components/design/design.dart';
 import 'package:onelook/components/widgets/bottomsheet/time_sheet.dart';
 import 'package:onelook/components/widgets/common/form_option_tile.dart';
+import 'package:onelook/components/widgets/common/horizontal_options.dart';
 import 'package:onelook/data/models/activity_model.dart';
 
 /// Morning, Afternoon, Evening and Night, or an exact time.
@@ -46,23 +47,15 @@ class TimeOfDayField extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final label in ActivityModel.presetMinutes.keys)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: FormOptionTile(
-                      icon: _icons[label]!,
-                      label: label,
-                      selected: label == selected,
-                      onTap: () => onSelect(label),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          HorizontalOptions(children: [
+            for (final label in ActivityModel.presetMinutes.keys)
+              FormOptionTile(
+                icon: _icons[label]!,
+                label: label,
+                selected: label == selected,
+                onTap: () => onSelect(label),
+              ),
+          ]),
           const SizedBox(height: 8),
           AppSmallButton(
             label: customLabel ?? 'Add custom time',

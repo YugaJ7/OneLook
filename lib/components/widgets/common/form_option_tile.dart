@@ -30,7 +30,8 @@ class FormOptionTile extends StatelessWidget {
               color: AppColors.lilacPetalsDark,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: selected ? AppColors.purplePlum : AppColors.lilacPetalsDark,
+                color:
+                    selected ? AppColors.purplePlum : AppColors.lilacPetalsDark,
               ),
             ),
             child: Center(
@@ -45,9 +46,8 @@ class FormOptionTile extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             label,
-            style: TextStyles.withColor(
-              textcolor: selected ? AppColors.deepBlue : AppColors.darkGrey,
-            ).bodytext3Bold,
+            style: TextStyles.buttontext2.copyWith(
+                color: selected ? AppColors.deepBlue : AppColors.darkGrey),
           ),
         ],
       ),

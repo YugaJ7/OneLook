@@ -79,11 +79,6 @@ GoalProgress goalProgress(Goal goal, List<ActivitySession> sessions,
   return GoalProgress(goal, current);
 }
 
-/// 10000 as "10 000", like in the design.
-String formatThousands(int value) => value
-    .toString()
-    .replaceAllMapped(RegExp(r'(?<=\d)(?=(\d{3})+$)'), (_) => ' ');
-
 /// "2h 12min", "45min" or "30s".
 String formatDuration(Duration time) {
   final minutes = time.inMinutes % 60;

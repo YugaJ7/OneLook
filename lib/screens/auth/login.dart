@@ -14,6 +14,7 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AuthPage(
         title: 'Welcome back',
+        overlap: AuthSwitch.overlap,
         fields: [
           AppInput(
             label: 'E-mail',
@@ -33,7 +34,7 @@ class LoginScreen extends StatelessWidget {
             autofillHints: const [AutofillHints.password],
             onSubmitted: controller.login,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 5),
           Center(
             child: TextButton(
               onPressed: () => Get.toNamed('/forgotpassword'),

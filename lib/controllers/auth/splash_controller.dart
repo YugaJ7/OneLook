@@ -24,8 +24,9 @@ class SplashController extends GetxController with GetTickerProviderStateMixin {
     );
 
     logoAnimation = Tween<Offset>(
-      begin: Offset.zero,
-      end: Offset(0, -0.1),
+      // From about the middle of the screen, in logo heights.
+      begin: const Offset(0, 1.2),
+      end: Offset.zero,
     ).animate(CurvedAnimation(
       parent: controller,
       curve: Curves.easeInOut,

@@ -27,7 +27,7 @@ class TextStyles {
   static final TextStyle buttontext1 =
       _style(AppColors.white, 16, FontWeight.w600);
   static final TextStyle buttontext2 =
-      _style(AppColors.purplePlum, 12, FontWeight.w600);
+      _style(AppColors.purplePlum, 12, FontWeight.w600, height: 4 / 3);
 
   static TextStyle _style(Color? color, double size, FontWeight weight,
           {double spacing = .012, double height = 1.5}) =>

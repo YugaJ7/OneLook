@@ -27,41 +27,48 @@ class HealthCard extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: _colors[metric],
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            width: 120,
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Image.asset('assets/icons/${metric.icon}.png',
-                        width: 44, height: 44),
-                    const AppIcon('arrow_right'),
-                  ],
-                ),
-                const Spacer(),
-                Text(metric == HealthMetric.ecg ? 'ECG' : metric.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyles.withColor(textcolor: AppColors.coldGrey)
-                        .bodytext3),
-                const SizedBox(height: 4),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(reading?.label ?? 'No data',
-                      style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                          .headline3),
-                ),
-              ],
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: Material(
+          color: _colors[metric],
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              width: 120,
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Image.asset('assets/icons/${metric.icon}.png',
+                          width: 44, height: 44),
+                      const AppIcon('arrow_right'),
+                    ],
+                  ),
+                  const Spacer(),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                        metric == HealthMetric.ecg ? 'ECG' : metric.title,
+                        style:
+                            TextStyles.withColor(textcolor: AppColors.coldGrey)
+                                .bodytext3),
+                  ),
+                  const SizedBox(height: 7),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(reading?.label ?? 'No data',
+                        style:
+                            TextStyles.withColor(textcolor: AppColors.deepBlue)
+                                .headline3),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

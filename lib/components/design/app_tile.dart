@@ -9,6 +9,9 @@ class AppTile extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
   final Widget? footer;
+
+  /// A small button under the title.
+  final Widget? action;
   final VoidCallback? onTap;
 
   const AppTile({
@@ -18,6 +21,7 @@ class AppTile extends StatelessWidget {
     this.leading,
     this.trailing,
     this.footer,
+    this.action,
     this.onTap,
   });
 
@@ -42,7 +46,9 @@ class AppTile extends StatelessWidget {
             onTap: onTap,
             child: Container(
               constraints: const BoxConstraints(minHeight: 72),
-              padding: const EdgeInsets.all(16),
+              // The touch area of the button reaches into the padding.
+              padding: EdgeInsets.symmetric(
+                  horizontal: 16, vertical: action == null ? 16 : 8),
               child: Row(
                 children: [
                   if (leading != null) ...[
@@ -65,14 +71,18 @@ class AppTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (action != null) const SizedBox(height: 8),
           Text(title,
               style: TextStyles.withColor(textcolor: AppColors.deepBlue)
                   .headline3),
-          if (subtitle != null)
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
             Text(subtitle!,
                 style: TextStyles.withColor(textcolor: AppColors.darkGrey)
                     .bodytext3),
+          ],
           if (footer != null) footer!,
+          if (action != null) action!,
         ],
       );
 }

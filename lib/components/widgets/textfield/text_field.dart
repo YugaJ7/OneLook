@@ -19,6 +19,9 @@ class CustomTextField extends StatelessWidget {
       style: TextStyles.withColor(textcolor: AppColors.deepBlue).bodytext2,
       cursorColor: AppColors.deepBlue,
       decoration: InputDecoration(
+        isDense: true,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 13.5),
         hintText: hint,
         hintStyle:
             TextStyles.withColor(textcolor: AppColors.deepBlue).bodytext2,

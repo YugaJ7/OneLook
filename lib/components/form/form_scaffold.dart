@@ -14,6 +14,9 @@ class FormScaffold extends StatelessWidget {
   final List<Widget> actions;
   final RxBool isSaving;
 
+  /// Off for forms that have a Cancel button instead.
+  final bool showClose;
+
   const FormScaffold({
     super.key,
     required this.title,
@@ -21,6 +24,7 @@ class FormScaffold extends StatelessWidget {
     required this.children,
     required this.actions,
     required this.isSaving,
+    this.showClose = true,
   });
 
   @override
@@ -28,21 +32,20 @@ class FormScaffold extends StatelessWidget {
         backgroundColor: AppColors.white,
         body: BlockWhileSaving(
           isSaving: isSaving,
-          child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildTop(),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-                        child: Column(children: actions),
-                      ),
-                    ],
-                  ),
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildTop(context),
+                    Padding(
+                      padding:
+                          EdgeInsets.fromLTRB(24, 20, 24, bottomSpace(context)),
+                      child: Column(children: actions),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -50,45 +53,40 @@ class FormScaffold extends StatelessWidget {
         ),
       );
 
-  Widget _buildTop() => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 20, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: stepLabel == null
-                      ? const SizedBox()
-                      : Text(stepLabel!,
-                          style: TextStyles.withColor(
-                                  textcolor: AppColors.purplePlum)
-                              .headline3),
-                ),
-                const CloseIconButton(),
-              ],
-            ),
+  Widget _buildTop(BuildContext context) {
+    final styles = TextStyles.withColor(textcolor: AppColors.deepBlue);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(height: topInset(context)),
+        if (showClose)
+          CloseHeader(
+            height: stepLabel == null ? 52 : 36,
+            leading: stepLabel == null
+                ? null
+                : Text(stepLabel!,
+                    style: TextStyles.withColor(textcolor: AppColors.purplePlum)
+                        .headline3),
+          )
+        else
+          const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Semantics(
+            header: true,
+            child: Text(title,
+                textAlign: TextAlign.center,
+                textScaler: titleScaler(context),
+                style: styles.headline1),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
-            child: Center(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                      .headline1,
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: children),
-          ),
-        ],
-      );
+        ),
+        const SizedBox(height: 20),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start, children: children),
+        ),
+      ],
+    );
+  }
 }

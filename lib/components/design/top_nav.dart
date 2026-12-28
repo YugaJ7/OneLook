@@ -16,7 +16,7 @@ class TopNav extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         // The button's touch area reaches 12 px past the arrow on each side.
         padding: EdgeInsets.only(
-            left: showBack ? 12 : 24, right: 24, top: 16, bottom: 8),
+            left: showBack ? 12 : 24, right: 24, top: 4, bottom: 8),
         child: Row(
           children: [
             if (showBack)

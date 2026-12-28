@@ -13,12 +13,12 @@ class ActivityKind {
   static const all = [
     ActivityKind('Running', 'running', 9.8),
     ActivityKind('Walking', 'walking', 3.5),
-    ActivityKind('Cycling', 'biking', 7.5),
     ActivityKind('Fitness', 'fitness', 5),
     ActivityKind('Yoga', 'yoga', 2.5),
-    ActivityKind('Exercise', 'exercise', 5),
+    ActivityKind('Cycling', 'biking', 7.5),
     ActivityKind('Rollers', 'rollers', 7),
     breathing,
+    ActivityKind('Exercise', 'exercise', 5),
   ];
 
   /// Activities saved with a label that is no longer offered still show up.
@@ -26,6 +26,9 @@ class ActivityKind {
         (kind) => kind.label == label,
         orElse: () => ActivityKind(label, 'exercise', 3),
       );
+
+  /// The name of the activity itself; [label] is what gets stored.
+  String get title => isBreathing ? 'Breath training' : label;
 
   bool get isBreathing => label == breathing.label;
 

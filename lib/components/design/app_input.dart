@@ -76,10 +76,16 @@ class _AppInputState extends State<AppInput> {
               hintStyle: grey.bodytext2,
               filled: true,
               fillColor: AppColors.lilacPetals,
-              contentPadding: const EdgeInsets.symmetric(vertical: 14),
-              prefixIcon:
-                  Center(widthFactor: 1, child: AppIcon(widget.icon, size: 18)),
-              prefixIconConstraints: const BoxConstraints(minWidth: 48),
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(vertical: 13.5),
+              // InputDecoration adds 4 px between the icon and the text.
+              prefixIcon: Padding(
+                padding: const EdgeInsets.only(left: 16, right: 4),
+                child: AppIcon(widget.icon, size: 18),
+              ),
+              prefixIconConstraints: const BoxConstraints(),
+              suffixIconConstraints:
+                  const BoxConstraints(minWidth: 48, maxHeight: 48),
               suffixIcon: widget.isPassword ? _buildToggle() : null,
               enabledBorder: _border(AppColors.lilacPetalsDark),
               focusedBorder: _border(AppColors.violet),

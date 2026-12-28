@@ -15,19 +15,25 @@ class ActivityGrid extends StatelessWidget {
     this.kinds = ActivityKind.all,
   });
 
-  static const _tileWidth = 70.0;
+  static const _tileWidth = 66.0;
+  static const _minGap = 8.0;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) {
+          final width = constraints.maxWidth;
           final perRow =
-              (constraints.maxWidth / _tileWidth).floor().clamp(1, 4);
+              ((width + _minGap) / (_tileWidth + _minGap)).floor().clamp(1, 4);
+          final gap =
+              perRow == 1 ? 0.0 : (width - perRow * _tileWidth) / (perRow - 1);
           return Wrap(
+            // Rounding must not push the last tile to the next row.
+            spacing: gap - .01,
             runSpacing: 20,
             children: [
               for (final kind in kinds)
                 SizedBox(
-                  width: constraints.maxWidth / perRow,
+                  width: _tileWidth,
                   child: ActivityOptionTile(
                     icon: kind.icon,
                     label: kind.label,

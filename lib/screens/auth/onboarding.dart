@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -31,33 +33,18 @@ class OnboardingScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(
-                height: 88,
-                width: 88,
-                child: ElevatedButton(
-                  onPressed: controller.nextPage,
-                  style: ElevatedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    padding: EdgeInsets.all(20),
-                    backgroundColor: AppColors.purplePlum,
-                  ),
-                  child: Image.asset('assets/arrowright.png',
-                      width: 40, height: 40),
-                ),
-              ),
-              SizedBox(height: 20),
-              SafeArea(
-                top: false,
-                minimum: const EdgeInsets.all(20.0),
+              _buildNextButton(),
+              const SizedBox(height: 40),
+              Padding(
+                padding: EdgeInsets.only(
+                    bottom: max(20, MediaQuery.paddingOf(context).bottom + 8)),
                 child: Obx(() => Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
                         controller.pages.length,
                         (index) => Container(
-                          margin: EdgeInsets.symmetric(horizontal: 8.0),
-                          width: 60.0,
+                          margin: const EdgeInsets.symmetric(horizontal: 6),
+                          width: 58,
                           height: 4.0,
                           decoration: BoxDecoration(
                             color: index <= controller.currentPage.value
@@ -72,19 +59,44 @@ class OnboardingScreen extends StatelessWidget {
             ],
           ),
           Positioned(
-            top: 12,
+            // The touch area starts 8 px above the button.
+            top: topInset(context) - 12,
             right: 24,
-            child: SafeArea(
-              child: AppSmallButton(
-                label: 'Skip intro',
-                onPressed: () => Get.offNamed('/login'),
-              ),
+            child: AppSmallButton(
+              label: 'Skip intro',
+              onPressed: () => Get.offNamed('/login'),
             ),
           ),
         ],
       ),
     );
   }
+
+  Widget _buildNextButton() => DecoratedBox(
+        decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.purplePlum.withAlpha(128),
+              blurRadius: 24,
+              spreadRadius: -12,
+              offset: const Offset(0, 14),
+            ),
+          ],
+        ),
+        child: SizedBox.square(
+          dimension: 88,
+          child: IconButton(
+            tooltip: 'Next',
+            onPressed: controller.nextPage,
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.purplePlum,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
+            ),
+            icon: Image.asset('assets/arrowright.png', width: 40, height: 40),
+          ),
+        ),
+      );
 }
 
 class OnboardingPage extends StatelessWidget {
@@ -99,30 +111,56 @@ class OnboardingPage extends StatelessWidget {
     required this.description,
   });
 
+  static const _illustrationSize = 300.0;
+  static const _minIllustrationSize = 100.0;
+
+  /// The title, the description and the gaps, at the normal text size.
+  static const _textHeight = 186.0;
+
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(30.0, 30.0, 30.0, 0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Flexible(child: SvgPicture.asset(image)),
-          SizedBox(height: 40),
-          Text(
-            title,
-            style:
-                TextStyles.withColor(textcolor: AppColors.deepBlue).headline1,
-            textAlign: TextAlign.center,
+  Widget build(BuildContext context) => Padding(
+        // Stays below the skip button.
+        padding: EdgeInsets.fromLTRB(24, topInset(context) + 36, 24, 0),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: _bottomSpace),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                  minHeight: max(0, constraints.maxHeight - _bottomSpace)),
+              child: _buildContent(context, constraints.maxHeight),
+            ),
           ),
-          SizedBox(height: 20),
-          Text(
-            description,
-            style:
-                TextStyles.withColor(textcolor: AppColors.coldGrey).bodytext1,
-            textAlign: TextAlign.center,
+        ),
+      );
+
+  static const _bottomSpace = 42.0;
+
+  Widget _buildContent(BuildContext context, double height) {
+    final textHeight = titleScaler(context).scale(_textHeight);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        ExcludeSemantics(
+          child: SvgPicture.asset(
+            image,
+            height: (height - _bottomSpace - textHeight)
+                .clamp(_minIllustrationSize, _illustrationSize),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 40),
+        Text(
+          title,
+          textScaler: titleScaler(context),
+          style: TextStyles.withColor(textcolor: AppColors.deepBlue).headline1,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 20),
+        Text(
+          description,
+          style: TextStyles.withColor(textcolor: AppColors.coldGrey).bodytext1,
+          textAlign: TextAlign.center,
+        ),
+      ],
     );
   }
 }

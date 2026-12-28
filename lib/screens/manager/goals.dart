@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
-import 'package:onelook/data/utils/progress.dart';
 import 'package:onelook/screens/manager/manager_list.dart';
 
 class GoalsScreen extends StatelessWidget {
@@ -20,7 +19,7 @@ class GoalsScreen extends StatelessWidget {
             for (final goal in tracker.goals)
               ManagerTile(
                 title: goal.title,
-                subtitle: '${formatThousands(goal.target)} ${goal.kind.unit}',
+                subtitle: goal.targetLabel,
                 icon: goal.kind.icon,
                 onEdit: () => Get.toNamed('/edit_goal', arguments: goal),
               ),

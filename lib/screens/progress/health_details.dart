@@ -7,6 +7,7 @@ import 'package:onelook/components/style/text.dart';
 import 'package:onelook/constants/app_color.dart';
 import 'package:onelook/controllers/progress/progress_controller.dart';
 import 'package:onelook/data/models/health_metric.dart';
+import 'package:onelook/data/utils/health_week.dart';
 import 'package:onelook/data/utils/insights.dart';
 import 'package:onelook/data/utils/week_label.dart';
 import 'package:onelook/data/utils/week_report.dart';
@@ -29,66 +30,60 @@ class HealthDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.white,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
-          children: [
-            const Align(
-              alignment: Alignment.centerRight,
-              child: CloseIconButton(),
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Image.asset('assets/icons/${metric.icon}.png',
-                  width: 44, height: 44),
-            ),
-            const SizedBox(height: 8),
-            Semantics(
-              header: true,
-              child: Text('${metric.title} details', style: blue.headline2),
-            ),
-            const SizedBox(height: 8),
-            Row(
+      body: ListView(
+        padding: EdgeInsets.only(
+            top: topInset(context), bottom: bottomSpace(context)),
+        children: [
+          const CloseHeader(height: 44),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppIcon('calendar', size: 16, color: AppColors.darkGrey),
-                const SizedBox(width: 8),
-                Obx(() => Text(
-                      weekRange(controller.weekStart.value),
-                      style: grey.bodytext3,
-                    )),
+                Image.asset('assets/icons/${metric.icon}.png',
+                    width: 44, height: 44),
+                const SizedBox(height: 8),
+                Semantics(
+                  header: true,
+                  child: Text('${metric.title} details', style: blue.headline2),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const AppIcon('calendar',
+                        size: 16, color: AppColors.darkGrey),
+                    const SizedBox(width: 8),
+                    Obx(() => Text(
+                          weekRange(controller.weekStart.value),
+                          style: grey.bodytext3,
+                        )),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                _ChartCard(metric: metric, controller: controller),
+                const SizedBox(height: 20),
+                Text('Weekly summary', style: blue.headline3),
+                const SizedBox(height: 8),
+                Text(insight.description, style: grey.bodytext3),
+                const SizedBox(height: 20),
+                Text('Insights for you', style: blue.headline3),
+                const SizedBox(height: 8),
+                for (int i = 0; i < insight.tips.length; i++)
+                  NumberedRow(number: i + 1, text: insight.tips[i]),
+                const SizedBox(height: 16),
+                Text(insightsDisclaimer, style: grey.bodytext3),
+                const SizedBox(height: 24),
+                AppButton(
+                  label: 'Log a reading',
+                  variant: AppButtonVariant.secondary,
+                  icon: AppButtonIcon.add,
+                  onPressed: () =>
+                      Get.toNamed('/log_reading', arguments: metric),
+                ),
               ],
             ),
-            const SizedBox(height: 20),
-            _ChartCard(metric: metric, controller: controller),
-            const SizedBox(height: 20),
-            Text('Weekly summary', style: blue.headline3),
-            const SizedBox(height: 8),
-            Text(insight.description, style: grey.bodytext3),
-            Obx(() {
-              final week = controller.week(metric);
-              if (week.isEmpty) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text('Weekly average: ${formatWeekAverage(week)}',
-                    style: blue.bodytext3Bold),
-              );
-            }),
-            const SizedBox(height: 20),
-            Text('Insights for you', style: blue.headline3),
-            const SizedBox(height: 8),
-            for (int i = 0; i < insight.tips.length; i++)
-              NumberedRow(number: i + 1, text: insight.tips[i]),
-            const SizedBox(height: 16),
-            Text(insightsDisclaimer, style: grey.bodytext3),
-            const SizedBox(height: 24),
-            AppButton(
-              label: 'Log a reading',
-              variant: AppButtonVariant.secondary,
-              icon: AppButtonIcon.add,
-              onPressed: () => Get.toNamed('/log_reading', arguments: metric),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -104,7 +99,6 @@ class _ChartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final grey = TextStyles.withColor(textcolor: AppColors.darkGrey);
     return DecoratedBox(
       decoration: const BoxDecoration(
         borderRadius: _radius,
@@ -120,27 +114,46 @@ class _ChartCard extends StatelessWidget {
         color: AppColors.white,
         borderRadius: _radius,
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (metric.unit.isNotEmpty)
+          padding: const EdgeInsets.fromLTRB(8, 18, 12, 12),
+          child: Obx(() {
+            final week = controller.week(metric);
+            return Column(
+              children: [
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(metric.unit, style: grey.bodytext3),
-                      if (metric == HealthMetric.bloodPressure)
-                        const BloodPressureLegend(),
-                    ],
-                  ),
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _buildHeader(week),
                 ),
-              Obx(() => MetricChart(controller.week(metric))),
-            ],
-          ),
+                if (metric == HealthMetric.bloodPressure)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 20),
+                    child: BloodPressureLegend(),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: MetricChart(week),
+                ),
+              ],
+            );
+          }),
         ),
       ),
     );
   }
+
+  Widget _buildHeader(HealthWeek week) => Row(
+        children: [
+          Text(metric.unit,
+              style: TextStyles.withColor(textcolor: AppColors.darkGrey)
+                  .bodytext3),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              week.isEmpty ? '' : 'Weekly average: ${formatWeekAverage(week)}',
+              textAlign: TextAlign.end,
+              style: TextStyles.withColor(textcolor: AppColors.deepBlue)
+                  .bodytext3Bold,
+            ),
+          ),
+        ],
+      );
 }

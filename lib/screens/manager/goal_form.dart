@@ -10,7 +10,7 @@ import 'package:onelook/components/widgets/dialog/confirm_delete.dart';
 import 'package:onelook/constants/app_color.dart';
 import 'package:onelook/controllers/manager/goal_form_controller.dart';
 import 'package:onelook/data/models/goal.dart';
-import 'package:onelook/data/utils/progress.dart';
+import 'package:onelook/data/utils/number_label.dart';
 
 /// First step of adding a goal: what to reach, and how often.
 class AddGoalScreen extends StatelessWidget {
@@ -23,22 +23,29 @@ class AddGoalScreen extends StatelessWidget {
         title: 'Add a Goal',
         stepLabel: '1 of 2',
         isSaving: controller.isSaving,
-        actions: [AppButton(label: 'Next', onPressed: controller.next)],
+        actions: [
+          ReminderFields(
+            before: controller.reminderBefore,
+            after: controller.reminderAfter,
+          ),
+          const SizedBox(height: 20),
+          AppButton(label: 'Next', onPressed: controller.next),
+        ],
         children: [
           FormSection(
             title: 'Choose the kind of goal',
+            gapAbove: 12,
+            showDivider: false,
+            gapBelow: 40,
             child: Obx(() {
               final selected = controller.kind.value;
-              return Row(children: [
+              return Wrap(spacing: 16, runSpacing: 12, children: [
                 for (final kind in GoalKind.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16),
-                    child: ActivityOptionTile(
-                      icon: kind.icon,
-                      label: kind.label,
-                      selected: kind == selected,
-                      onTap: () => controller.kind.value = kind,
-                    ),
+                  ActivityOptionTile(
+                    icon: kind.icon,
+                    label: kind.label,
+                    selected: kind == selected,
+                    onTap: () => controller.kind.value = kind,
                   ),
               ]);
             }),
@@ -46,6 +53,8 @@ class AddGoalScreen extends StatelessWidget {
           FormSection(
             title: 'Time range',
             showDivider: false,
+            gapAbove: 0,
+            gapBelow: 12,
             child: Obx(() {
               final selected = controller.range.value;
               return Wrap(spacing: 12, children: [
@@ -57,10 +66,6 @@ class AddGoalScreen extends StatelessWidget {
                   ),
               ]);
             }),
-          ),
-          ReminderFields(
-            before: controller.reminderBefore,
-            after: controller.reminderAfter,
           ),
         ],
       );
@@ -79,32 +84,47 @@ class GoalTargetScreen extends StatelessWidget {
   Widget build(BuildContext context) => FormScaffold(
         title: controller.isEditing ? _adjustTitle : 'Add a Goal',
         stepLabel: controller.isEditing ? null : '2 of 2',
+        showClose: !controller.isEditing,
         isSaving: controller.isSaving,
         actions: _buildActions(context),
         children: [
-          if (!controller.isEditing)
+          if (controller.isEditing)
+            const SizedBox(height: 22)
+          else ...[
             Center(
               child: Text(_adjustTitle,
                   textAlign: TextAlign.center,
                   style: TextStyles.withColor(textcolor: AppColors.deepBlue)
                       .headline3),
             ),
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
+          ],
           Center(
-            child: Obx(() => WheelPicker(
-                  itemCount: controller.optionCount,
-                  labelBuilder: (i) => formatThousands(controller.targetAt(i)),
-                  selectedIndex: controller.selectedIndex,
-                  onChanged: controller.selectTarget,
-                )),
+            child: Obx(() {
+              // Higher targets are at the top.
+              final last = controller.optionCount - 1;
+              return WheelPicker(
+                itemCount: controller.optionCount,
+                labelBuilder: (i) =>
+                    formatThousands(controller.targetAt(last - i)),
+                selectedIndex: last - controller.selectedIndex,
+                onChanged: (i) => controller.selectTarget(last - i),
+              );
+            }),
           ),
-          const SizedBox(height: 12),
-          Center(
-            child: Text(controller.kind.value.unit,
-                style: TextStyles.withColor(textcolor: AppColors.darkGrey)
-                    .bodytext3),
-          ),
-          if (controller.isEditing) _buildDelete(context),
+          if (controller.kind.value != GoalKind.walking)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Center(
+                child: Text(controller.kind.value.unit,
+                    style: TextStyles.withColor(textcolor: AppColors.darkGrey)
+                        .bodytext3),
+              ),
+            ),
+          if (controller.isEditing) ...[
+            const SizedBox(height: 12),
+            _buildDelete(context),
+          ],
         ],
       );
 
