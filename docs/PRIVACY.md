@@ -22,7 +22,7 @@ You can withdraw access at any time in Health Connect or Apple Health.
 
 ## Sharing
 
-The app has no advertising and no analytics, and it doesn't sell data. Google processes the account and database as the provider of Firebase.
+The app has no advertising and no analytics, and it doesn't sell data. Google processes the account and database as the provider of Firebase. The app may also download its fonts from Google Fonts.
 
 ## Deleting data
 
