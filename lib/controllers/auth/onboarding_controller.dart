@@ -9,7 +9,7 @@ class OnboardingController extends GetxController {
     {
       'image': 'assets/onboarding/calm.svg',
       'title': 'Keep calm and stay in control',
-      'description': 'You can check your health with just one.',
+      'description': 'You can check your health with just one look.',
     },
     {
       'image': 'assets/onboarding/pills.svg',

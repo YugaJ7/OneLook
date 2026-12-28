@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:onelook/components/style/button.dart';
-import 'package:onelook/components/widgets/buttons/elevated_button.dart';
+import 'package:onelook/components/design/design.dart';
 import 'package:onelook/components/style/text.dart';
 import 'package:onelook/constants/app_color.dart';
 import 'package:onelook/controllers/auth/splash_controller.dart';
@@ -27,8 +26,8 @@ class SplashScreen extends StatelessWidget {
                     position: controller.logoAnimation,
                     child: SvgPicture.asset(
                       'assets/logo.svg',
-                      height: 150,
-                      width: 150,
+                      height: 104,
+                      width: 104,
                     ),
                   ),
                   Obx(() => controller.showText.value
@@ -63,19 +62,9 @@ class SplashScreen extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(
                         bottom: 40.0, left: 24.0, right: 24.0),
-                    child: Center(
-                      child: SizedBox(
-                        height: 60,
-                        width: double.infinity,
-                        child: CustomElevatedButton(
-                          text: 'Let\'s Start',
-                          buttonStyle: ButtonStyles.buttonprimary,
-                          textStyle: TextStyles.buttontext1,
-                          onPressed: () {
-                            Get.offNamed('/onboarding');
-                          },
-                        ),
-                      ),
+                    child: AppButton(
+                      label: "Let's start",
+                      onPressed: () => Get.offNamed('/onboarding'),
                     ),
                   ),
                 )

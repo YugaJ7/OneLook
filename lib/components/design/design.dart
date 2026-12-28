@@ -1,5 +1,6 @@
 export 'app_button.dart';
 export 'app_icon.dart';
+export 'app_input.dart';
 export 'app_small_button.dart';
 export 'app_switch.dart';
 export 'app_tile.dart';

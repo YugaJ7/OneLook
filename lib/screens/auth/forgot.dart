@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:onelook/components/style/button.dart';
-import 'package:onelook/components/widgets/buttons/elevated_button.dart';
-import 'package:onelook/components/widgets/common/fill_scroll_view.dart';
-import 'package:onelook/components/widgets/textfield/auth_text_field.dart';
-import '../../components/style/text.dart';
-import '../../constants/app_color.dart';
-import '../../controllers/auth/forgot_controller.dart';
+import 'package:onelook/components/auth/auth_page.dart';
+import 'package:onelook/components/design/design.dart';
+import 'package:onelook/components/style/text.dart';
+import 'package:onelook/constants/app_color.dart';
+import 'package:onelook/controllers/auth/forgot_controller.dart';
 
 class ForgotScreen extends StatelessWidget {
   final ForgotController controller = Get.find();
@@ -14,53 +12,47 @@ class ForgotScreen extends StatelessWidget {
   ForgotScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: FillScrollView(
-        top: [
-          SizedBox(height: MediaQuery.of(context).size.height * 0.075),
-          Center(
-            child: Text(
-              "Enter your e-mail",
-              style:
-                  TextStyles.withColor(textcolor: AppColors.deepBlue).headline1,
-            ),
-          ),
-          SizedBox(height: 20),
+  Widget build(BuildContext context) => AuthPage(
+        title: 'Enter your e-mail',
+        fields: [
           Text(
             'You will receive a link to confirm the password change to the e-mail address provided',
             style:
                 TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext2,
             textAlign: TextAlign.center,
           ),
-          SizedBox(height: 20),
-          //Email Text Field
-          AuthTextField(
+          const SizedBox(height: 20),
+          AppInput(
             label: 'E-mail',
             hint: 'Enter your e-mail here',
-            icon: 'assets/login_sign/email.png',
+            icon: 'email',
             controller: controller.emailController,
-            obscureText: false.obs,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            onSubmitted: controller.confirmEmail,
           ),
         ],
-        bottom: [
-          //Confirm Elevated Button
-          SizedBox(
-            height: 60,
-            width: double.infinity,
-            child: Obx(() => CustomElevatedButton(
-                  text: controller.isLoading.value
-                      ? 'Sending...'
-                      : 'Confirm e-mail',
-                  buttonStyle: ButtonStyles.buttonprimary,
-                  textStyle: TextStyles.buttontext1,
-                  onPressed: controller.confirmEmail,
-                )),
-          ),
-          SizedBox(height: 40),
+        actions: [
+          Obx(() => AppButton(
+                label: 'Confirm e-mail',
+                isLoading: controller.isLoading.value,
+                onPressed: controller.confirmEmail,
+              )),
         ],
-      ),
-    );
-  }
+      );
+}
+
+/// Shown whether or not the address has an account, so nobody can use the form
+/// to find out.
+class ConfirmScreen extends StatelessWidget {
+  const ConfirmScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => ResultScreen(
+        illustration: 'password',
+        title:
+            "If this e-mail has an account, we've sent it a link to change the password",
+        buttonLabel: 'Log in',
+        onPressed: () => Get.offAllNamed('/login'),
+      );
 }
