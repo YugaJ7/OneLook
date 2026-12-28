@@ -63,6 +63,7 @@ class _CustomTimeBottomSheetState extends State<CustomTimeBottomSheet> {
           ),
           const SizedBox(height: 16),
           DurationPicker(
+            isClock: true,
             initialHour: selectedHour,
             initialMinute: selectedMinute,
             onChanged: (h, m) {

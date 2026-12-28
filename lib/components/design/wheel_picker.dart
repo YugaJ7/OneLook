@@ -15,6 +15,9 @@ class WheelPicker extends StatefulWidget {
   final WheelSide side;
   final EdgeInsets labelPadding;
 
+  /// Whether the first value follows the last one, like on a clock.
+  final bool loops;
+
   const WheelPicker({
     super.key,
     required this.itemCount,
@@ -24,6 +27,7 @@ class WheelPicker extends StatefulWidget {
     this.width = 214,
     this.side = WheelSide.only,
     this.labelPadding = EdgeInsets.zero,
+    this.loops = false,
   });
 
   @override
@@ -40,7 +44,9 @@ class _WheelPickerState extends State<WheelPicker> {
     if (widget.selectedIndex == _index) return;
     _index = widget.selectedIndex;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _controller.jumpToItem(_index);
+      if (!mounted) return;
+      final item = _controller.selectedItem;
+      _controller.jumpToItem(item - item % widget.itemCount + _index);
     });
   }
 
@@ -50,7 +56,8 @@ class _WheelPickerState extends State<WheelPicker> {
     super.dispose();
   }
 
-  void _select(int index) {
+  void _select(int item) {
+    final index = item % widget.itemCount;
     setState(() => _index = index);
     widget.onChanged(index);
   }
@@ -92,8 +99,8 @@ class _WheelPickerState extends State<WheelPicker> {
               physics: const FixedExtentScrollPhysics(),
               onSelectedItemChanged: _select,
               childDelegate: ListWheelChildBuilderDelegate(
-                childCount: widget.itemCount,
-                builder: (_, index) => _buildItem(index),
+                childCount: widget.loops ? null : widget.itemCount,
+                builder: (_, item) => _buildItem(item),
               ),
             ),
           ],
@@ -106,15 +113,15 @@ class _WheelPickerState extends State<WheelPicker> {
   static const _extraSpace = 8.0;
 
   /// Position relative to the middle of the wheel, in items.
-  double _distance(int index) =>
+  double _distance(int item) =>
       _controller.hasClients && _controller.position.haveDimensions
-          ? index - _controller.offset / _itemExtent
-          : (index - _index).toDouble();
+          ? item - _controller.offset / _itemExtent
+          : (item - _index).toDouble();
 
-  Widget _buildItem(int index) => AnimatedBuilder(
+  Widget _buildItem(int item) => AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {
-          final distance = _distance(index);
+          final distance = _distance(item);
           final closeness = (1 - (distance.abs() - 1).abs()).clamp(0.0, 1.0);
           return Transform.translate(
             offset: Offset(0, distance.sign * closeness * _extraSpace),
@@ -123,7 +130,7 @@ class _WheelPickerState extends State<WheelPicker> {
               child: Center(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(widget.labelBuilder(index),
+                  child: Text(widget.labelBuilder(item % widget.itemCount),
                       style: _styleAt(distance.abs())),
                 ),
               ),

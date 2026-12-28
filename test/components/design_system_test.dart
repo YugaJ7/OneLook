@@ -112,6 +112,27 @@ void main() {
     expect(selected, 3);
   });
 
+  testWidgets('a looping WheelPicker goes from the last value to the first',
+      (tester) async {
+    int? selected;
+    await _pump(
+      tester,
+      WheelPicker(
+        loops: true,
+        itemCount: 60,
+        labelBuilder: (i) => 'v$i',
+        selectedIndex: 59,
+        onChanged: (i) => selected = i,
+      ),
+    );
+    await tester.drag(find.byType(WheelPicker), const Offset(0, -42));
+    await tester.pumpAndSettle();
+    expect(selected, 0);
+    await tester.drag(find.byType(WheelPicker), const Offset(0, 84));
+    await tester.pumpAndSettle();
+    expect(selected, 58);
+  });
+
   testWidgets('WheelPicker follows a selection made elsewhere', (tester) async {
     Widget picker(int index) => WheelPicker(
         itemCount: 50,
