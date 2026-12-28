@@ -1,0 +1,94 @@
+import 'dart:developer';
+
+import 'package:get/get.dart';
+import 'package:onelook/controllers/tracker_controller.dart';
+import 'package:onelook/data/models/goal.dart';
+import 'package:onelook/data/models/health_metric.dart';
+import 'package:onelook/data/services/health_source.dart';
+import 'package:onelook/data/utils/health_week.dart';
+import 'package:onelook/data/utils/week_label.dart';
+import 'package:onelook/data/utils/week_report.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+class ProgressController extends GetxController {
+  final TrackerController _tracker = Get.find();
+
+  late final Rx<DateTime> weekStart =
+      GoalRange.weekly.startOf(_tracker.now.value).obs;
+
+  final isDownloading = false.obs;
+  final isEmailing = false.obs;
+
+  /// This week and the 12 weeks before it, oldest first.
+  List<DateTime> get weeks {
+    final current = GoalRange.weekly.startOf(_tracker.now.value);
+    return [
+      for (int i = 12; i >= 0; i--)
+        DateTime(current.year, current.month, current.day - 7 * i),
+    ];
+  }
+
+  void select(DateTime start) => weekStart.value = start;
+
+  HealthWeek week(HealthMetric metric) =>
+      _tracker.healthWeek(metric, weekStart.value);
+
+  bool get hasAnyData => HealthMetric.values.any((m) => !week(m).isEmpty);
+
+  bool get isWatchLinked => _tracker.healthLink.value == HealthLink.linked;
+
+  List<HealthWeek> get _allWeeks =>
+      [for (final m in HealthMetric.values) week(m)];
+
+  String _isoDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  Future<void> downloadReport() async {
+    if (isDownloading.value) return;
+    isDownloading.value = true;
+    try {
+      final start = weekStart.value;
+      final bytes = await buildWeekReportPdf(start, _allWeeks);
+      final name = 'onelook-report-${_isoDate(start)}.pdf';
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile.fromData(bytes, mimeType: 'application/pdf')],
+          // Android and iOS ignore the name of in-memory files.
+          fileNameOverrides: [name],
+          subject: 'OneLook Weekly Report (${weekRange(start)})',
+        ),
+      );
+    } catch (e) {
+      log('PDF report share failed: $e');
+      Get.snackbar('Error', "Couldn't create the PDF report.");
+    } finally {
+      isDownloading.value = false;
+    }
+  }
+
+  Future<void> emailReport() async {
+    if (isEmailing.value) return;
+    isEmailing.value = true;
+    try {
+      final start = weekStart.value;
+      final subject = 'OneLook Weekly Report (${weekRange(start)})';
+      final body = buildWeekReportText(start, _allWeeks);
+      final uri = Uri(
+        scheme: 'mailto',
+        query:
+            'subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}',
+      );
+      final launched = await launchUrl(uri);
+      if (!launched) {
+        Get.snackbar('Error', 'No e-mail app available on this device.');
+      }
+    } catch (e) {
+      log('Email report failed: $e');
+      Get.snackbar('Error', "Couldn't open your e-mail app.");
+    } finally {
+      isEmailing.value = false;
+    }
+  }
+}
