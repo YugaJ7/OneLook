@@ -199,4 +199,21 @@ void main() {
     Get.find<TimerController>().togglePlay();
     await tester.pumpAndSettle();
   });
+
+  testWidgets('steps that were counted already are not added again',
+      (tester) async {
+    stores.goals.put('g', goal());
+    stores.health
+      ..state = HealthLink.linked
+      ..stepCount = 9000;
+    await pumpApp(tester);
+    Get.toNamed('/timer', arguments: 'Walking');
+    await tester.pump();
+    await passTime(tester, const Duration(minutes: 5));
+    await tester.tap(find.byType(CloseIconButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Back to Home'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('You have achieved'), findsNothing);
+  });
 }

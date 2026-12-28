@@ -40,6 +40,7 @@ class TimerController extends GetxController with SaveMixin {
   final TrackerController _tracker = Get.find();
 
   late final DateTime _startedAt;
+  late final Set<String> _openGoalIds;
 
   /// Time spent on this activity earlier today, which this session continues.
   late final Duration alreadyDone;
@@ -50,6 +51,9 @@ class TimerController extends GetxController with SaveMixin {
   late final Rx<Duration> position;
   final isRunning = true.obs;
   final isSoundOn = true.obs;
+
+  /// From the moment the user stops until the result shows.
+  final isFinishing = false.obs;
 
   Timer? _ticker;
   late DateTime _resumedAt;
@@ -75,6 +79,10 @@ class TimerController extends GetxController with SaveMixin {
         ? _defaultTraining
         : plannedTime;
     _startedAt = _clock();
+    _openGoalIds = {
+      for (final progress in _tracker.goalProgressList)
+        if (!progress.isDone) progress.goal.id,
+    };
     position = alreadyDone.obs;
     _resume();
   }
@@ -99,7 +107,10 @@ class TimerController extends GetxController with SaveMixin {
     isRunning.value = false;
   }
 
-  void togglePlay() => isRunning.value ? _pause() : _resume();
+  void togglePlay() {
+    if (isFinishing.value) return;
+    isRunning.value ? _pause() : _resume();
+  }
 
   void toggleSound() => isSoundOn.toggle();
 
@@ -131,7 +142,16 @@ class TimerController extends GetxController with SaveMixin {
   /// Saves the time spent and shows the result, or just leaves when no time
   /// was spent.
   Future<void> finish() async {
-    if (isSaving.value) return;
+    if (isFinishing.value) return;
+    isFinishing.value = true;
+    try {
+      await _finish();
+    } finally {
+      isFinishing.value = false;
+    }
+  }
+
+  Future<void> _finish() async {
     if (isRunning.value) {
       _ticker?.cancel();
       if (!(isBreathing && _isComplete)) {
@@ -144,7 +164,7 @@ class TimerController extends GetxController with SaveMixin {
       return;
     }
     final session = await _buildSession();
-    final achieved = _achievedBy(session);
+    final achieved = await _achievedBy(session);
     if (!await save(() => _tracker.sessionStore.save('', session))) return;
     unawaited(_tracker.refreshHealth());
     if (isClosed) return;
@@ -183,19 +203,24 @@ class TimerController extends GetxController with SaveMixin {
     );
   }
 
-  List<Goal> _achievedBy(ActivitySession session) => [
-        for (final before in _tracker.goalProgressList)
-          if (before.goal.range == GoalRange.daily &&
-              !before.isDone &&
-              goalProgress(
-                before.goal,
-                [..._tracker.sessions, session],
-                {
-                  for (final MapEntry(:key, :value) in _tracker.steps.entries)
-                    key: value + (session.steps ?? 0)
-                },
-                _clock(),
-              ).isDone)
-            before.goal,
-      ];
+  /// The daily goals that were open when the activity started and aren't now.
+  Future<List<Goal>> _achievedBy(ActivitySession session) async {
+    final now = _clock();
+    // The known count may or may not include this activity, so read it again.
+    final stepsToday = _tracker.steps.isEmpty
+        ? null
+        : await _tracker.health.steps(GoalRange.daily.startOf(now), now);
+    final steps = {
+      ..._tracker.steps,
+      if (stepsToday != null) GoalRange.daily: stepsToday,
+    };
+    final sessions = [..._tracker.sessions, session];
+    return [
+      for (final goal in _tracker.goals)
+        if (goal.range == GoalRange.daily &&
+            _openGoalIds.contains(goal.id) &&
+            goalProgress(goal, sessions, steps, now).isDone)
+          goal,
+    ];
+  }
 }

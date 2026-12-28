@@ -158,7 +158,7 @@ class TimerScreen extends StatelessWidget {
             _buildSkip('rewind', 'Back 10 seconds', -TimerController.skipStep),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Obx(() => controller.isSaving.value
+            child: Obx(() => controller.isFinishing.value
                 ? const SizedBox.square(
                     dimension: 104,
                     child: Center(child: CircularProgressIndicator()))
