@@ -20,8 +20,7 @@ class HydrationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppTile(
         title: 'Hydration',
-        leading:
-            Image.asset('assets/icons/drops.png', color: AppColors.violet),
+        leading: Image.asset('assets/icons/drops.png', color: AppColors.violet),
         trailing: IconButton(
           tooltip: 'Add ${progress.plan.glassMl} ml',
           onPressed: onAdd,
@@ -41,9 +40,11 @@ class HydrationTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
             children: [
               Text('${formatThousands(progress.currentMl)} ml',
                   style: styles.bodytext3Bold),

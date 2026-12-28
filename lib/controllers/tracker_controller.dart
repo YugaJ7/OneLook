@@ -88,6 +88,9 @@ class TrackerController extends GetxController {
   static const _collectionCount = 7;
   bool get isLoading => _loaded.length < _collectionCount && !loadError.value;
 
+  /// Whether an empty list means that there is nothing.
+  bool get hasLoaded => !isLoading && !loadError.value;
+
   /// What an empty list says: [text], unless the data isn't there (yet).
   String emptyMessage(String text) {
     if (loadError.value) {

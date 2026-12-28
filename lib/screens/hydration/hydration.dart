@@ -28,7 +28,11 @@ class HydrationScreen extends StatelessWidget {
               Expanded(
                 child: Obx(() {
                   final progress = controller.tracker.hydration;
-                  if (progress == null) return _buildEmpty(context);
+                  if (progress == null) {
+                    return controller.tracker.hasLoaded
+                        ? _buildEmpty(context)
+                        : _buildMessage(controller.tracker.emptyMessage(''));
+                  }
                   return _buildContent(
                     context,
                     progress,
@@ -38,6 +42,15 @@ class HydrationScreen extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      );
+
+  Widget _buildMessage(String message) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext2,
         ),
       );
 
@@ -121,8 +134,8 @@ class HydrationScreen extends StatelessWidget {
               '${formatThousands(progress.currentMl)} / '
               '${formatThousands(progress.plan.targetMl)} ml',
               textAlign: TextAlign.center,
-              style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                  .headline2,
+              style:
+                  TextStyles.withColor(textcolor: AppColors.deepBlue).headline2,
             ),
             const SizedBox(height: 4),
             Text(
@@ -130,8 +143,8 @@ class HydrationScreen extends StatelessWidget {
                   ? 'Goal reached'
                   : '${formatThousands(progress.remainingMl)} ml to go',
               textAlign: TextAlign.center,
-              style: TextStyles.withColor(textcolor: AppColors.darkGrey)
-                  .bodytext2,
+              style:
+                  TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext2,
             ),
           ],
         ),

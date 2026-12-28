@@ -15,6 +15,13 @@ class TaskCategoryDialog extends StatelessWidget {
         builder: (_) => const TaskCategoryDialog(),
       );
 
+  // Until the data is there, the user may have a plan already.
+  static bool get _needsHydrationPlan {
+    if (!Get.isRegistered<TrackerController>()) return true;
+    final tracker = Get.find<TrackerController>();
+    return tracker.hasLoaded && tracker.hydrationPlan == null;
+  }
+
   @override
   Widget build(BuildContext context) => Dialog(
         backgroundColor: Colors.transparent,
@@ -47,11 +54,7 @@ class TaskCategoryDialog extends StatelessWidget {
                     const SizedBox(height: 20),
                     _buildOption(
                       'Hydration',
-                      Get.isRegistered<TrackerController>() &&
-                              Get.find<TrackerController>().hydrationPlan !=
-                                  null
-                          ? '/hydration'
-                          : '/hydration_plan',
+                      _needsHydrationPlan ? '/hydration_plan' : '/hydration',
                     ),
                   ],
                 ),

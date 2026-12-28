@@ -51,17 +51,18 @@ class HydrationPlanController extends GetxController with SaveMixin {
       minutes % 60 == 0 ? '${minutes ~/ 60} h' : '${minutes / 60} h';
 
   Future<void> submit() async {
-    if (endMinutes.value <= startMinutes.value) {
-      Get.snackbar(
-          'Check the times', 'The end must be later than the start.');
+    final hasValidHours = endMinutes.value > startMinutes.value;
+    if (hasReminders.value && !hasValidHours) {
+      Get.snackbar('Check the times', 'The end must be later than the start.');
       return;
     }
+    const usual = HydrationPlan();
     final plan = HydrationPlan(
       targetMl: targetMl.value,
       glassMl: glassMl.value,
       hasReminders: hasReminders.value,
-      startMinutes: startMinutes.value,
-      endMinutes: endMinutes.value,
+      startMinutes: hasValidHours ? startMinutes.value : usual.startMinutes,
+      endMinutes: hasValidHours ? endMinutes.value : usual.endMinutes,
       intervalMinutes: intervalMinutes.value,
       days: days.value,
     );
