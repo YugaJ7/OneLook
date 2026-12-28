@@ -168,11 +168,14 @@ class _NotificationItem extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            description,
-            style: TextStyles.withColor(textcolor: AppColors.darkGrey)
-                .bodytext2,
+          const SizedBox(height: 4),
+          Container(
+            constraints: const BoxConstraints(minHeight: 42),
+            child: Text(
+              description,
+              style: TextStyles.withColor(textcolor: AppColors.darkGrey)
+                  .bodytext2,
+            ),
           ),
         ],
       );

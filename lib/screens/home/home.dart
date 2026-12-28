@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:onelook/components/design/page_insets.dart';
 import 'package:onelook/components/style/text.dart';
 import 'package:onelook/components/tiles/activity_progress_tile.dart';
 import 'package:onelook/components/tiles/dose_tile.dart';
@@ -21,40 +22,38 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.lilacPetals,
-        body: SafeArea(
-          bottom: false,
-          child: RefreshIndicator(
-            color: AppColors.purplePlum,
-            onRefresh: controller.tracker.refreshAll,
-            child: ListView(
-              padding: const EdgeInsets.only(top: 12, bottom: 32),
-              children: [
-                _buildHeader(),
-                _buildGreeting(),
-                _buildSectionHeader(
-                  title: 'Health stats',
-                  icon: 'assets/ui/calendar.svg',
-                  action: 'Weekly',
-                  onTap: () => Get.find<NavbarController>()
-                      .changeIndex(NavbarController.progressTab),
-                ),
-                _buildStats(),
-                const SizedBox(height: 28),
-                _buildSectionHeader(
-                  title: 'To-do list',
-                  icon: 'assets/icons/add.svg',
-                  action: 'Add task',
-                  onTap: () => TaskCategoryDialog.show(context),
-                ),
-                Obx(_buildTasks),
-              ],
-            ),
+        body: RefreshIndicator(
+          color: AppColors.purplePlum,
+          edgeOffset: topInset(context),
+          onRefresh: controller.tracker.refreshAll,
+          child: ListView(
+            padding: EdgeInsets.only(top: topInset(context) - 4, bottom: 32),
+            children: [
+              _buildHeader(),
+              _buildGreeting(context),
+              _buildSectionHeader(
+                title: 'Health stats',
+                icon: 'assets/ui/calendar.svg',
+                action: 'Weekly',
+                onTap: () => Get.find<NavbarController>()
+                    .changeIndex(NavbarController.progressTab),
+              ),
+              _buildStats(),
+              const SizedBox(height: 33),
+              _buildSectionHeader(
+                title: 'To-do list',
+                icon: 'assets/icons/add.svg',
+                action: 'Add task',
+                onTap: () => TaskCategoryDialog.show(context),
+              ),
+              Obx(_buildTasks),
+            ],
           ),
         ),
       );
 
   Widget _buildHeader() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.only(left: 28, right: 24),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -65,6 +64,10 @@ class HomeScreen extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: IconButton(
                 tooltip: 'Notifications',
+                style: IconButton.styleFrom(
+                  fixedSize: const Size.square(40),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
                 onPressed: () => Get.toNamed('/notifications'),
                 icon: Obx(() => Badge(
                       isLabelVisible: controller.inbox.items.isNotEmpty,
@@ -78,13 +81,14 @@ class HomeScreen extends StatelessWidget {
         ),
       );
 
-  Widget _buildGreeting() => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+  Widget _buildGreeting(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 33),
         child: Obx(() {
-          final name = controller.userController.userName;
-          return Text(name.isEmpty ? 'Hi!' : 'Hi $name!',
+          final name = controller.userController.userName.trim();
+          return Text(name.isEmpty ? 'Hi!' : 'Hi ${name.split(' ').first}!',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
+              textScaler: titleScaler(context),
               style: _title.headline1);
         }),
       );
@@ -96,11 +100,21 @@ class HomeScreen extends StatelessWidget {
     required VoidCallback onTap,
   }) =>
       Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 16, 4),
+        padding: const EdgeInsets.fromLTRB(24, 0, 19, 1),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: Text(title, style: _title.headline2)),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 7),
+                child: Text(title, style: _title.headline2),
+              ),
+            ),
             TextButton.icon(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
               onPressed: onTap,
               icon: SvgPicture.asset(icon, width: 16, height: 16),
               label: Text(action,

@@ -27,7 +27,6 @@ class ContactUsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 12),
                     Row(
                       children: [
                         SvgPicture.asset(

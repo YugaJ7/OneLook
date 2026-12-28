@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:onelook/components/design/design.dart';
 import 'package:onelook/constants/app_color.dart';
 import 'package:onelook/constants/app_links.dart';
+import 'package:onelook/controllers/home/navbar_controller.dart';
+import 'package:onelook/screens/manager/changes_saved.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SettingScreen extends StatelessWidget {
@@ -30,7 +32,9 @@ class SettingScreen extends StatelessWidget {
         body: SafeArea(
           child: Column(
             children: [
-              const TopNav(title: 'Settings', showBack: false),
+              TopNav(
+                  title: 'Settings',
+                  onBack: () => goToTab(NavbarController.homeTab)),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: 24),

@@ -11,66 +11,69 @@ class SplashScreen extends StatelessWidget {
 
   SplashScreen({super.key});
 
+  static final _headline =
+      TextStyles.withColor(textcolor: AppColors.deepBlue).headline1;
+
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Column(
-        children: [
-          Expanded(
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SlideTransition(
-                    position: controller.logoAnimation,
-                    child: SvgPicture.asset(
-                      'assets/logo.svg',
-                      height: 104,
-                      width: 104,
-                    ),
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: AppColors.white,
+        body: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      SlideTransition(
+                        position: controller.logoAnimation,
+                        child: SvgPicture.asset('assets/logo.svg',
+                            height: 104, width: 104),
+                      ),
+                      Obx(() => _reveal(
+                          controller.showText.value, _buildText(context))),
+                    ],
                   ),
-                  Obx(() => controller.showText.value
-                      ? FadeTransition(
-                          opacity: controller.textOpacity,
-                          child: Column(
-                            children: [
-                              Text('Welcome to',
-                                  style: TextStyles.withColor(
-                                          textcolor: AppColors.deepBlue)
-                                      .headline1),
-                              Text('OneLook',
-                                  style: TextStyles.withColor(
-                                          textcolor: AppColors.deepBlue)
-                                      .headline1),
-                              SizedBox(height: 20),
-                              Text('Just take a look and take action!',
-                                  style: TextStyles.withColor(
-                                          textcolor: AppColors.coldGrey)
-                                      .bodytext1),
-                            ],
-                          ),
-                        )
-                      : SizedBox.shrink()),
-                ],
+                ),
               ),
             ),
-          ),
-          Obx(() => controller.showStartButton.value
-              ? FadeTransition(
-                  opacity: controller.textOpacity,
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                        bottom: 40.0, left: 24.0, right: 24.0),
+            Obx(() => _reveal(
+                  controller.showStartButton.value,
+                  Padding(
+                    padding:
+                        EdgeInsets.fromLTRB(24, 0, 24, bottomSpace(context)),
                     child: AppButton(
                       label: "Let's start",
                       onPressed: () => Get.offNamed('/onboarding'),
                     ),
                   ),
-                )
-              : SizedBox.shrink()),
-        ],
-      ),
-    );
-  }
+                )),
+          ],
+        ),
+      );
+
+  /// Keeps the space of [child] free, so nothing jumps when it appears.
+  Widget _reveal(bool isShown, Widget child) => Visibility(
+        visible: isShown,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: FadeTransition(opacity: controller.textOpacity, child: child),
+      );
+
+  Widget _buildText(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+        child: Column(
+          children: [
+            Text('Welcome to\nOneLook',
+                textAlign: TextAlign.center,
+                textScaler: titleScaler(context),
+                style: _headline),
+            const SizedBox(height: 26),
+            Text('Just take a look and take action!',
+                textAlign: TextAlign.center,
+                style: TextStyles.withColor(textcolor: AppColors.coldGrey)
+                    .bodytext1),
+          ],
+        ),
+      );
 }

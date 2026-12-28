@@ -54,7 +54,7 @@ class ActivityScreen extends StatelessWidget {
                   onBack: () => goToTab(NavbarController.homeTab)),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
                   children: [
                     Container(
                       padding: const EdgeInsets.all(16),
@@ -64,6 +64,7 @@ class ActivityScreen extends StatelessWidget {
                       ),
                       child: AppButton(
                         label: 'Start activity now',
+                        height: 60,
                         onPressed: () => _startActivity(context),
                       ),
                     ),

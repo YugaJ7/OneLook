@@ -17,6 +17,7 @@ class SignUpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AuthPage(
         title: 'Create an account',
+        overlap: AuthSwitch.overlap,
         fields: [
           AppInput(
             label: 'Full Name',
@@ -60,7 +61,7 @@ class SignUpScreen extends StatelessWidget {
           const SizedBox(height: 20),
           const AuthSwitch(
             question: 'Already have an account?',
-            label: 'Log in',
+            label: 'Login',
             route: '/login',
           ),
         ],
@@ -70,17 +71,37 @@ class SignUpScreen extends StatelessWidget {
     final grey = TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext3;
     return Row(
       children: [
-        Obx(() => Checkbox(
-              semanticLabel: 'Accept the Privacy Policy',
-              activeColor: AppColors.purplePlum,
-              value: controller.isChecked.value,
-              onChanged: (value) => controller.isChecked.value = value ?? false,
-            )),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: controller.isChecked.toggle,
+          child: SizedBox(
+            width: 24,
+            height: 48,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: SizedBox.square(
+                dimension: 16,
+                child: Obx(() => Checkbox(
+                      semanticLabel: 'Accept the Privacy Policy',
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      activeColor: AppColors.purplePlum,
+                      side: const BorderSide(color: AppColors.darkGrey),
+                      value: controller.isChecked.value,
+                      onChanged: (value) =>
+                          controller.isChecked.value = value ?? false,
+                    )),
+              ),
+            ),
+          ),
+        ),
         Expanded(
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('By continuing you accept our ', style: grey),
+              GestureDetector(
+                onTap: controller.isChecked.toggle,
+                child: Text('By continuing you accept our ', style: grey),
+              ),
               InkWell(
                 onTap: _openPolicy,
                 child: Padding(

@@ -57,49 +57,46 @@ class WatchHelpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.white,
-        body: SafeArea(
-          child: Column(
-            children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 12, 24, 0),
-                child: Align(
-                    alignment: Alignment.centerRight, child: CloseIconButton()),
-              ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                  children: [
-                    Text('How to synchronize your Watch',
-                        style:
-                            TextStyles.withColor(textcolor: AppColors.deepBlue)
-                                .headline1),
-                    const SizedBox(height: 32),
-                    const NumberedRow(
-                        number: 1, text: 'Make sure the watch is turned on'),
-                    const NumberedRow(
-                        number: 2, text: 'Check your Bluetooth Settings'),
-                    NumberedRow(
-                        number: 3,
-                        text:
-                            "Let your watch's app share its data with $_store"),
-                    NumberedRow(
-                      number: 4,
-                      text: 'Find help online',
-                      trailing: IconButton(
-                        tooltip: 'Open the help page',
-                        onPressed: _openHelp,
-                        icon: const AppIcon('link'),
-                      ),
+        body: Column(
+          children: [
+            SizedBox(height: topInset(context)),
+            const CloseHeader(height: 52),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+                children: [
+                  Text('How to synchronize your Watch',
+                      textAlign: TextAlign.center,
+                      textScaler: titleScaler(context),
+                      style: TextStyles.withColor(textcolor: AppColors.deepBlue)
+                          .headline1),
+                  const SizedBox(height: 40),
+                  const NumberedRow(
+                      number: 1, text: 'Make sure the watch is turned on'),
+                  const NumberedRow(
+                      number: 2, text: 'Check your Bluetooth Settings'),
+                  NumberedRow(
+                      number: 3,
+                      text: "Let your watch's app share its data with $_store"),
+                  NumberedRow(
+                    number: 4,
+                    text: 'Find help online',
+                    trailing: IconButton(
+                      tooltip: 'Open the help page',
+                      padding: EdgeInsets.zero,
+                      alignment: Alignment.centerRight,
+                      onPressed: _openHelp,
+                      icon: const AppIcon('link'),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-                child: AppButton(label: 'Go to Settings', onPressed: _connect),
-              ),
-            ],
-          ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(24, 20, 24, bottomSpace(context)),
+              child: AppButton(label: 'Go to Settings', onPressed: _connect),
+            ),
+          ],
         ),
       );
 }
