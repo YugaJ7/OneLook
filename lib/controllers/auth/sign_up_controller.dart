@@ -25,7 +25,7 @@ class SignUpController extends GetxController with AuthForm {
   Future<void> signUp() async {
     final name = fullNameController.text.trim();
     final email = emailController.text.trim();
-    final password = passwordController.text.trim();
+    final password = passwordController.text;
     final problem = _problem(name, email, password);
     if (problem != null) {
       showError(problem);

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
@@ -26,16 +28,10 @@ class AuthRepository {
 
       final user = userCredential.user;
       if (user != null) {
-        await user.updateDisplayName(name);
-        await confirmWrite(_firestore.collection('users').doc(user.uid).set({
-          'profile': {
-            'name': name,
-            'email': email,
-            'age': null,
-            'gender': null,
-          }
-        }));
-        Get.find<UserController>().setUserData(user);
+        await _createProfile(user, name, email);
+        Get.find<UserController>()
+          ..setUserData(user)
+          ..setName(name);
         return user;
       }
       return null;
@@ -43,6 +39,24 @@ class AuthRepository {
       throw _handleFirebaseAuthError(e);
     } catch (e) {
       throw Exception('Signup failed: ${e.toString()}');
+    }
+  }
+
+  // The account exists by now, so a failure here must not look like a failed
+  // sign-up. The name can still be set under Personal data.
+  Future<void> _createProfile(User user, String name, String email) async {
+    try {
+      await user.updateDisplayName(name);
+      await confirmWrite(_firestore.collection('users').doc(user.uid).set({
+        'profile': {
+          'name': name,
+          'email': email,
+          'age': null,
+          'gender': null,
+        }
+      }));
+    } catch (e) {
+      log('Saving the new profile failed: $e');
     }
   }
 
@@ -109,9 +123,25 @@ class AuthRepository {
   }
 
   // A phone left unlocked must not be enough to take over the account.
-  Future<void> _confirmIdentity(User user, String password) =>
-      user.reauthenticateWithCredential(EmailAuthProvider.credential(
+  Future<void> _confirmIdentity(User user, String password) async {
+    try {
+      await user.reauthenticateWithCredential(EmailAuthProvider.credential(
           email: user.email ?? '', password: password));
+    } on FirebaseAuthException catch (e) {
+      if (_wrongLoginCodes.contains(e.code)) {
+        throw Exception('Incorrect password.');
+      }
+      rethrow;
+    }
+  }
+
+  // One message for all of them: it must not reveal who has an account.
+  static const _wrongLoginCodes = {
+    'user-not-found',
+    'wrong-password',
+    'invalid-credential',
+    'invalid-login-credentials',
+  };
 
   // LOGOUT
   Future<void> logout() async {
@@ -121,18 +151,14 @@ class AuthRepository {
 
   // PRIVATE ERROR HANDLER
   Exception _handleFirebaseAuthError(FirebaseAuthException e) {
+    if (_wrongLoginCodes.contains(e.code)) {
+      return Exception('Incorrect email or password.');
+    }
     switch (e.code) {
       case 'invalid-email':
         return Exception('Invalid email format.');
       case 'user-disabled':
         return Exception('User has been disabled.');
-      case 'user-not-found':
-        return Exception('No user found with this email.');
-      case 'wrong-password':
-        return Exception('Incorrect password.');
-      case 'invalid-credential':
-      case 'invalid-login-credentials':
-        return Exception('Incorrect email or password.');
       case 'network-request-failed':
         return Exception('No internet connection. Please try again.');
       case 'too-many-requests':

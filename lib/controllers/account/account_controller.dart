@@ -25,7 +25,7 @@ class AccountController extends GetxController with AuthForm {
 
   Future<void> saveEmail() async {
     final email = emailController.text.trim();
-    final password = passwordController.text.trim();
+    final password = passwordController.text;
     if (email.isEmpty || password.isEmpty) {
       return showError('Please fill all fields');
     }
@@ -45,8 +45,8 @@ class AccountController extends GetxController with AuthForm {
   }
 
   Future<void> savePassword() async {
-    final current = passwordController.text.trim();
-    final next = newPasswordController.text.trim();
+    final current = passwordController.text;
+    final next = newPasswordController.text;
     if (current.isEmpty) return showError('Please enter your current password');
     if (!PasswordRule.allMetBy(next)) {
       return showError("The new password doesn't meet all the rules yet.");
