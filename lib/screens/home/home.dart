@@ -1,291 +1,172 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:onelook/components/style/button.dart';
 import 'package:onelook/components/style/text.dart';
-import 'package:onelook/components/widgets/buttons/outlined_button.dart';
-import 'package:onelook/components/widgets/card/stats_card.dart';
-import 'package:onelook/components/widgets/card/supplement_task.dart';
+import 'package:onelook/components/tiles/activity_progress_tile.dart';
+import 'package:onelook/components/tiles/dose_tile.dart';
+import 'package:onelook/components/tiles/goal_progress_tile.dart';
+import 'package:onelook/components/tiles/health_card.dart';
+import 'package:onelook/components/widgets/dialog/task_category_dialog.dart';
 import 'package:onelook/constants/app_color.dart';
 import 'package:onelook/controllers/home/home.dart';
-import 'package:onelook/data/models/today_dose_item.dart';
+import 'package:onelook/controllers/home/navbar_controller.dart';
+import 'package:onelook/data/models/health_metric.dart';
 
 class HomeScreen extends StatelessWidget {
   final HomeScreenController controller = Get.find();
   HomeScreen({super.key});
 
+  static final _title = TextStyles.withColor(textcolor: AppColors.deepBlue);
+
   @override
-  Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> stats = [
-      {
-        'title': 'Breath Rate',
-        'rate': '12 BrPM',
-        'icon': 'assets/icons/stats_breath.png',
-        'color': AppColors.violetLight,
-      },
-      {
-        'title': 'Heart Rate',
-        'rate': '72 BPM',
-        'icon': 'assets/icons/stats_heart.png',
-        'color': AppColors.waterLight,
-      },
-      {
-        'title': 'Blood Pressure',
-        'rate': '120/80 mmHg',
-        'icon': 'assets/icons/stats_blood.png',
-        'color': AppColors.peachLight,
-      },
-      {
-        'title': 'ECG',
-        'rate': '120/80 mmHg',
-        'icon': 'assets/icons/stats_ecg.png',
-        'color': AppColors.sunnyYellowLight,
-      },
-      {
-        'title': 'Body Temperature',
-        'rate': '37 °C',
-        'icon': 'assets/icons/stats_temp.png',
-        'color': AppColors.babyBlueLight,
-      },
-    ];
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: AppColors.lilacPetals,
+        body: SafeArea(
+          bottom: false,
+          child: RefreshIndicator(
+            color: AppColors.purplePlum,
+            onRefresh: controller.tracker.refreshAll,
+            child: ListView(
+              padding: const EdgeInsets.only(top: 12, bottom: 32),
+              children: [
+                _buildHeader(),
+                _buildGreeting(),
+                _buildSectionHeader(
+                  title: 'Health stats',
+                  icon: 'assets/ui/calendar.svg',
+                  action: 'Weekly',
+                  onTap: () => Get.find<NavbarController>()
+                      .changeIndex(NavbarController.progressTab),
+                ),
+                _buildStats(),
+                const SizedBox(height: 28),
+                _buildSectionHeader(
+                  title: 'To-do list',
+                  icon: 'assets/icons/add.svg',
+                  action: 'Add task',
+                  onTap: () => TaskCategoryDialog.show(context),
+                ),
+                Obx(_buildTasks),
+              ],
+            ),
+          ),
+        ),
+      );
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    return Scaffold(
-      backgroundColor: AppColors.lilacPetals,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildHeader() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.06),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: screenHeight * 0.044),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SvgPicture.asset('assets/logosmall.svg'),
-                      Container(
-                        height: 40,
-                        width: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Center(
-                          child: SvgPicture.asset('assets/notification.svg'),
-                        ),
-                      )
-                    ],
-                  ),
-                  SizedBox(height: 20),
-                  Obx(() => Text('Hi ${controller.userController.userName}!',
-                      style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                          .headline1)),
-                  SizedBox(height: 40),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Health Stats',
-                          style: TextStyles.withColor(
-                                  textcolor: AppColors.deepBlue)
-                              .headline2),
-                    ],
-                  ),
-                  SizedBox(height: 16),
-                ],
+            SvgPicture.asset('assets/logosmall.svg', width: 40, height: 40),
+            Material(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(10),
+              clipBehavior: Clip.antiAlias,
+              child: IconButton(
+                tooltip: 'Notifications',
+                onPressed: () => Get.toNamed('/notifications'),
+                icon: SvgPicture.asset('assets/notification.svg'),
               ),
             ),
-            // Health Stats Cards
-            SizedBox(
-              // The cards need at least this much for a two-line title.
-              height: max(screenHeight * 0.18, 150),
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.only(
-                    left: screenWidth * 0.06, right: screenWidth * 0.06),
-                itemCount: stats.length,
-                itemBuilder: (context, index) {
-                  final stat = stats[index];
-                  return Padding(
-                    padding: EdgeInsets.only(
-                        right:
-                            index == stats.length - 1 ? 0 : screenWidth * 0.04),
-                    child: StatsCard(
-                      title: stat['title'],
-                      rate: stat['rate'],
-                      onPressed: () {},
-                      icon: stat['icon'],
-                      color: stat['color'],
-                    ),
-                  );
-                },
-              ),
-            ),
-            SizedBox(height: 16),
-            // To Do List
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.06),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('To-Do List',
-                          style: TextStyles.withColor(
-                                  textcolor: AppColors.deepBlue)
-                              .headline2),
-                      InkWell(
-                        onTap: () {
-                          showDialog(
-                            context: context,
-                            barrierColor: AppColors.purplePlum.withAlpha(100),
-                            barrierDismissible: true,
-                            builder: (context) {
-                              return Dialog(
-                                shadowColor: AppColors.purplePlum,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                backgroundColor: Colors.white,
-                                insetPadding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.06),
-                                child: Stack(
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 24, vertical: 40),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const SizedBox(height: 8),
-                                          Text(
-                                            'Choose task category',
-                                            style: TextStyles.withColor(
-                                                    textcolor:
-                                                        AppColors.deepBlue)
-                                                .headline2,
-                                          ),
-                                          const SizedBox(height: 24),
-                                          CustomOutlinedButton(
-                                            text: 'Activity',
-                                            onPressed: () =>
-                                                Get.offNamed('/add_activity'),
-                                            textStyle:
-                                                TextStyles.buttontext1.copyWith(
-                                              color: AppColors.purplePlum,
-                                            ),
-                                            buttonStyle: ButtonStyles
-                                                .smallprimary
-                                                .copyWith(
-                                              minimumSize:
-                                                  WidgetStateProperty.all(
-                                                Size(double.infinity, 48),
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 20),
-                                          CustomOutlinedButton(
-                                            text: 'Supplement',
-                                            onPressed: () =>
-                                                Get.offNamed('/add_supplement'),
-                                            textStyle:
-                                                TextStyles.buttontext1.copyWith(
-                                              color: AppColors.purplePlum,
-                                            ),
-                                            buttonStyle: ButtonStyles
-                                                .smallprimary
-                                                .copyWith(
-                                              minimumSize:
-                                                  WidgetStateProperty.all(
-                                                Size(double.infinity, 48),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    //Close Button
-                                    Positioned(
-                                      top: 8,
-                                      right: 8,
-                                      child: Material(
-                                        color: Colors.white,
-                                        shape: const CircleBorder(),
-                                        child: InkWell(
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                          onTap: () => Navigator.pop(context),
-                                          child: const Padding(
-                                            padding: EdgeInsets.all(8),
-                                            child: Icon(Icons.close,
-                                                color: Colors.black54),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          );
-                        },
-                        child: Row(
-                          children: [
-                            SvgPicture.asset('assets/icons/add.svg'),
-                            SizedBox(width: 8),
-                            Text('Add Task',
-                                style: TextStyles.withColor(
-                                        textcolor: AppColors.purplePlum)
-                                    .bodytext3),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 16),
-                  Obx(() {
-                    return ListView.builder(
-                      shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.zero,
-                      itemCount: controller.todayDoses.length,
-                      itemBuilder: (context, index) {
-                        final TodayDoseItem supplement =
-                            controller.todayDoses[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 12.0),
-                          child: SupplementTaskCard(
-                            title: supplement.name,
-                            subtitle:
-                                '${supplement.amount} ${supplement.form} ${supplement.meal.toLowerCase()} at ${supplement.time}',
-                            icon: supplement.form,
-                            isChecked: supplement.isChecked,
-                            onChecked: () {
-                              controller.toggleDoseCheck(
-                                docId: supplement.docId,
-                                dayIndex: supplement.dayIndex,
-                                doseIndex: supplement.doseIndex,
-                              );
-                            },
-                          ),
-                        );
-                      },
-                    );
-                  }),
-                ],
-              ),
-            ),
-            SizedBox(height: 8),
           ],
         ),
-      ),
+      );
+
+  Widget _buildGreeting() => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+        child: Obx(() {
+          final name = controller.userController.userName;
+          return Text(name.isEmpty ? 'Hi!' : 'Hi $name!',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: _title.headline1);
+        }),
+      );
+
+  Widget _buildSectionHeader({
+    required String title,
+    required String icon,
+    required String action,
+    required VoidCallback onTap,
+  }) =>
+      Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 16, 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(title, style: _title.headline2)),
+            TextButton.icon(
+              onPressed: onTap,
+              icon: SvgPicture.asset(icon, width: 16, height: 16),
+              label: Text(action,
+                  style: TextStyles.withColor(textcolor: AppColors.purplePlum)
+                      .bodytext3),
+            ),
+          ],
+        ),
+      );
+
+  Widget _buildStats() => SizedBox(
+        height: 160,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          itemCount: HealthMetric.values.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 16),
+          itemBuilder: (_, index) {
+            final metric = HealthMetric.values[index];
+            return Obx(() => HealthCard(
+                  metric: metric,
+                  reading: controller.tracker.latestReading(metric),
+                  onTap: () =>
+                      Get.toNamed('/health_details', arguments: metric),
+                ));
+          },
+        ),
+      );
+
+  Widget _buildTasks() {
+    final tracker = controller.tracker;
+    final activities = tracker.todayActivities;
+    final tiles = <Widget>[
+      for (final activity in activities.where((a) => !a.isDone))
+        ActivityProgressTile(progress: activity),
+      for (final dose in controller.todayDoses)
+        DoseTile(dose: dose, onToggle: () => controller.toggleDoseCheck(dose)),
+      for (final activity in activities.where((a) => a.isDone))
+        ActivityProgressTile(progress: activity),
+      for (final goal in tracker.goalProgressList)
+        GoalProgressTile(progress: goal),
+    ];
+    if (tiles.isEmpty) return _buildEmpty(tracker.isLoading);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(children: [
+        if (tracker.loadError.value) _buildMessage(_loadErrorText),
+        for (final tile in tiles)
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: tile),
+      ]),
     );
   }
+
+  static const _loadErrorText =
+      "Some of your data couldn't be loaded. Pull down to try again.";
+
+  Widget _buildEmpty(bool isLoading) => isLoading
+      ? const Padding(
+          padding: EdgeInsets.all(32),
+          child: Center(
+              child: CircularProgressIndicator(color: AppColors.purplePlum)),
+        )
+      : _buildMessage(controller.tracker.loadError.value
+          ? _loadErrorText
+          : 'Nothing planned for today. Add an activity or a supplement to get started.');
+
+  Widget _buildMessage(String text) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(text,
+            textAlign: TextAlign.center,
+            style:
+                TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext2),
+      );
 }
