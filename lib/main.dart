@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:onelook/firebase_options.dart';
+import 'package:onelook/routes/activity_routes.dart';
 import 'package:onelook/routes/manager_routes.dart';
 import 'package:onelook/routes/settings_routes.dart';
 import 'package:onelook/screens/auth/splash.dart';
@@ -50,6 +51,7 @@ class MyApp extends StatelessWidget {
         GetPage(name: '/confirm', page: () => ConfirmScreen()),
         GetPage(
             name: '/navbar', page: () => Navbar(), binding: NavbarBinding()),
+        ...activityRoutes,
         ...managerRoutes,
         ...settingsRoutes,
       ],
