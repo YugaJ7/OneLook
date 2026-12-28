@@ -2,8 +2,10 @@ import 'dart:developer';
 
 import 'package:get/get.dart';
 import 'package:health/health.dart';
+import 'package:onelook/data/models/daily_total.dart';
 import 'package:onelook/data/models/health_metric.dart';
 import 'package:onelook/data/models/health_reading.dart';
+import 'package:onelook/data/utils/sleep.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 enum HealthLink {
@@ -27,6 +29,13 @@ abstract interface class HealthSource {
 
   Future<List<HealthReading>> readings(DateTime from, DateTime to);
 
+  /// Fitness, sleep and water of each day from [from] on, which must be
+  /// midnight. What can't be read is left out.
+  Future<List<DailyTotal>> dailyTotals(DateTime from, DateTime to);
+
+  /// False when the user allowed only part of what the app can use.
+  Future<bool> canReadAll();
+
   /// Opens the app where the user manages access. False if there is none.
   Future<bool> openSettings();
 }
@@ -46,8 +55,30 @@ class DeviceHealthSource implements HealthSource {
     HealthDataType.BLOOD_PRESSURE_SYSTOLIC,
     HealthDataType.BLOOD_PRESSURE_DIASTOLIC,
   ];
+
+  // Health Connect and Apple Health name these differently.
+  static final _distanceType = GetPlatform.isIOS
+      ? HealthDataType.DISTANCE_WALKING_RUNNING
+      : HealthDataType.DISTANCE_DELTA;
+  static final _sleepTypes = GetPlatform.isIOS
+      ? const [
+          HealthDataType.SLEEP_ASLEEP,
+          HealthDataType.SLEEP_LIGHT,
+          HealthDataType.SLEEP_DEEP,
+          HealthDataType.SLEEP_REM,
+        ]
+      : const [HealthDataType.SLEEP_SESSION];
+
+  /// The unit of each type, as a factor to the one in [HealthTotal].
+  static final _totalTypes = {
+    HealthDataType.STEPS: (HealthTotal.steps, 1.0),
+    _distanceType: (HealthTotal.distance, 1 / 1000),
+    HealthDataType.ACTIVE_ENERGY_BURNED: (HealthTotal.calories, 1.0),
+    HealthDataType.WATER: (HealthTotal.water, 1000.0),
+  };
   static final _allTypes = [
-    HealthDataType.STEPS,
+    ..._totalTypes.keys,
+    ..._sleepTypes,
     ..._metricTypes.keys,
     ..._pressureTypes,
   ];
@@ -92,6 +123,17 @@ class DeviceHealthSource implements HealthSource {
   }
 
   @override
+  Future<bool> canReadAll() async {
+    try {
+      if (!await _isAvailable()) return false;
+      return await _health.hasPermissions(_allTypes) ?? true;
+    } catch (e) {
+      log('Checking health access failed: $e');
+      return false;
+    }
+  }
+
+  @override
   Future<int?> steps(DateTime from, DateTime to) async {
     try {
       if (!await _isAvailable() || !await _canRead(HealthDataType.STEPS)) {
@@ -118,6 +160,69 @@ class DeviceHealthSource implements HealthSource {
       return _toReadings(points);
     } catch (e) {
       log('Reading health data failed: $e');
+      return const [];
+    }
+  }
+
+  @override
+  Future<List<DailyTotal>> dailyTotals(DateTime from, DateTime to) async {
+    if (!await _isLinked()) return const [];
+    return [
+      for (final type in _totalTypes.keys) ...await _totalsOf(type, from, to),
+      ...await _sleep(from, to),
+    ];
+  }
+
+  Future<bool> _isLinked() async => await check() == HealthLink.linked;
+
+  // One type that fails shouldn't hide the others.
+  Future<List<DailyTotal>> _totalsOf(
+      HealthDataType type, DateTime from, DateTime to) async {
+    try {
+      if (!await _canRead(type)) return const [];
+      final (kind, factor) = _totalTypes[type]!;
+      final points = await _health.getHealthIntervalDataFromTypes(
+        startDate: from,
+        endDate: to,
+        types: [type],
+        interval: Duration.secondsPerDay,
+      );
+      return [
+        for (final point in points)
+          if (_number(point) case final value?)
+            DailyTotal(kind, _dayOf(point.dateFrom), value * factor),
+      ];
+    } catch (e) {
+      log('Reading ${type.name} per day failed: $e');
+      return const [];
+    }
+  }
+
+  // Days are 24 hours here, so they start an hour off once the clocks change.
+  static DateTime _dayOf(DateTime start) {
+    final noon = start.toLocal().add(const Duration(hours: 12));
+    return DateTime(noon.year, noon.month, noon.day);
+  }
+
+  Future<List<DailyTotal>> _sleep(DateTime from, DateTime to) async {
+    try {
+      final types = [
+        for (final type in _sleepTypes)
+          if (await _canRead(type)) type,
+      ];
+      if (types.isEmpty) return const [];
+      final points = await _health.getHealthDataFromTypes(
+        types: types,
+        // The first night began the evening before.
+        startTime: from.subtract(const Duration(hours: 12)),
+        endTime: to,
+      );
+      final nights = sleepPerDay([
+        for (final p in points) (from: p.dateFrom, to: p.dateTo),
+      ]);
+      return nights.where((night) => !night.day.isBefore(from)).toList();
+    } catch (e) {
+      log('Reading sleep failed: $e');
       return const [];
     }
   }

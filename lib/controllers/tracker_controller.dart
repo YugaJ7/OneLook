@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:onelook/data/models/activity_model.dart';
 import 'package:onelook/data/models/activity_session.dart';
+import 'package:onelook/data/models/daily_total.dart';
 import 'package:onelook/data/models/goal.dart';
 import 'package:onelook/data/models/health_metric.dart';
 import 'package:onelook/data/models/health_reading.dart';
@@ -17,8 +18,10 @@ import 'package:onelook/data/repository/supplement_repository.dart';
 import 'package:onelook/data/repository/user_collection.dart';
 import 'package:onelook/data/services/health_source.dart';
 import 'package:onelook/data/utils/dose_schedule.dart';
+import 'package:onelook/data/utils/health_analysis.dart';
 import 'package:onelook/data/utils/health_week.dart';
 import 'package:onelook/data/utils/progress.dart';
+import 'package:onelook/data/utils/total_week.dart';
 
 /// Keeps the signed-in user's data up to date for every screen.
 class TrackerController extends GetxController {
@@ -67,6 +70,12 @@ class TrackerController extends GetxController {
   /// Read from the phone or watch.
   final measuredReadings = <HealthReading>[].obs;
   final healthLink = HealthLink.notLinked.obs;
+
+  /// Fitness, sleep and water per day, from Health Connect or Apple Health.
+  final measuredTotals = <DailyTotal>[].obs;
+
+  /// False when the user allowed only part of what the app can use.
+  final canReadAllHealth = false.obs;
 
   /// Steps so far in each period. A period is missing when steps can't be read.
   final steps = <GoalRange, int>{}.obs;
@@ -128,6 +137,7 @@ class TrackerController extends GetxController {
       sessions,
       loggedReadings,
       measuredReadings,
+      measuredTotals,
       hydrationPlans,
       waterIntakes,
     ]) {
@@ -174,6 +184,9 @@ class TrackerController extends GetxController {
     await refreshHealth();
   }
 
+  /// Health Connect only shows what is newer than 30 days when it is linked.
+  static const _healthHistoryDays = 29;
+
   Future<void> refreshHealth() async {
     final link = await health.check();
     if (!isActive.value) return;
@@ -181,8 +194,10 @@ class TrackerController extends GetxController {
     if (link != HealthLink.linked) {
       steps.clear();
       measuredReadings.clear();
+      measuredTotals.clear();
       return;
     }
+    canReadAllHealth.value = await health.canReadAll();
     final to = _clock();
     final counts = <GoalRange, int>{};
     for (final range in GoalRange.values) {
@@ -192,8 +207,11 @@ class TrackerController extends GetxController {
     if (!isActive.value) return;
     steps.assignAll(counts);
     // Reading weeks of measurements takes a while.
-    final readings =
-        await health.readings(to.subtract(const Duration(days: 30)), to);
+    final from = DateTime(to.year, to.month, to.day - _healthHistoryDays);
+    final totals = await health.dailyTotals(from, to);
+    if (!isActive.value) return;
+    measuredTotals.assignAll(totals);
+    final readings = await health.readings(from, to);
     if (!isActive.value) return;
     measuredReadings.assignAll(readings);
   }
@@ -225,8 +243,17 @@ class TrackerController extends GetxController {
           if (isSameDay(intake.takenAt, now.value)) intake,
       ]..sort((a, b) => b.takenAt.compareTo(a.takenAt));
 
-  int get waterTodayMl =>
-      todayWater.fold(0, (sum, intake) => sum + intake.amountMl);
+  /// Drinks logged here, and in other apps that share them.
+  List<DailyTotal> get _waterPerDay => [
+        for (final intake in waterIntakes)
+          DailyTotal(
+              HealthTotal.water, intake.takenAt, intake.amountMl.toDouble()),
+        ...measuredTotals.where((t) => t.kind == HealthTotal.water),
+      ];
+
+  int get waterTodayMl => _waterPerDay
+      .where((total) => isSameDay(total.day, now.value))
+      .fold(0, (sum, total) => sum + total.value.round());
 
   /// Null until the user sets up hydration.
   HydrationProgress? get hydration {
@@ -244,4 +271,35 @@ class TrackerController extends GetxController {
 
   HealthWeek healthWeek(HealthMetric metric, DateTime weekStart) =>
       HealthWeek.from(metric, readings, weekStart);
+
+  TotalWeek totalWeek(HealthTotal kind, DateTime weekStart) => TotalWeek.from(
+        kind,
+        kind == HealthTotal.water ? _waterPerDay : measuredTotals,
+        weekStart,
+        now.value,
+      );
+
+  /// What stands out in the week that starts on [weekStart].
+  HealthAnalysis analyzeWeek(DateTime weekStart) {
+    final previous =
+        DateTime(weekStart.year, weekStart.month, weekStart.day - 7);
+    final next = DateTime(weekStart.year, weekStart.month, weekStart.day + 7);
+    Map<HealthTotal, TotalWeek> totals(DateTime start) =>
+        {for (final kind in HealthTotal.values) kind: totalWeek(kind, start)};
+    List<HealthWeek> vitals(DateTime start) =>
+        [for (final metric in HealthMetric.values) healthWeek(metric, start)];
+    return HealthAnalysis(
+      totals: totals(weekStart),
+      previousTotals: totals(previous),
+      vitals: vitals(weekStart),
+      previousVitals: vitals(previous),
+      sessions: [
+        for (final session in sessions)
+          if (!session.startedAt.isBefore(weekStart) &&
+              session.startedAt.isBefore(next))
+            session,
+      ],
+      waterTargetMl: hydrationPlan?.targetMl,
+    );
+  }
 }

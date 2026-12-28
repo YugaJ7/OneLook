@@ -7,6 +7,7 @@ import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
 import 'package:onelook/data/models/activity_model.dart';
 import 'package:onelook/data/models/activity_session.dart';
+import 'package:onelook/data/models/daily_total.dart';
 import 'package:onelook/data/models/goal.dart';
 import 'package:onelook/data/models/health_reading.dart';
 import 'package:onelook/data/models/hydration_plan.dart';
@@ -143,7 +144,16 @@ class FakeHealthSource implements HealthSource {
   HealthLink stateAfterLink = HealthLink.linked;
   int? stepCount = 4200;
   List<HealthReading> measured = const [];
+  List<DailyTotal> totals = const [];
+  bool hasFullAccess = true;
   int settingsOpened = 0;
+
+  @override
+  Future<List<DailyTotal>> dailyTotals(DateTime from, DateTime to) async =>
+      totals;
+
+  @override
+  Future<bool> canReadAll() async => hasFullAccess;
 
   @override
   Future<HealthLink> check() async => state;
