@@ -132,4 +132,29 @@ void main() {
       expect(controller.settings.value, initial);
     });
   });
+
+  testWidgets('settings are shared with the other phones of the user',
+      (tester) async {
+    final cloud = MemoryCollection<NotificationSettings>(
+        (_, data) => NotificationSettings.fromMap(data), (s) => s.toMap());
+    cloud.put('notifications', const NotificationSettings(dailyReports: false));
+    final controller = Get.put(NotificationSettingsController(cloud: cloud));
+    await tester.pump();
+    expect(controller.settings.value.dailyReports, isTrue);
+
+    controller.follow();
+    await tester.pump();
+    expect(controller.settings.value.dailyReports, isFalse);
+
+    await controller
+        .change(controller.settings.value.copyWith(isEnabled: false));
+    await tester.pump();
+    expect(cloud.items.single.isEnabled, isFalse);
+
+    // Signing out must not change what the user saved.
+    await controller.reset();
+    await tester.pump();
+    expect(controller.settings.value, const NotificationSettings());
+    expect(cloud.items.single.isEnabled, isFalse);
+  });
 }

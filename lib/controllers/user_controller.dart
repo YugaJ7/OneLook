@@ -47,7 +47,10 @@ class UserController extends GetxController {
 
   void _followData(User? user) {
     final tracker = Get.find<TrackerController>();
-    if (user != null) return tracker.start();
+    if (user != null) {
+      Get.find<NotificationSettingsController>().follow();
+      return tracker.start();
+    }
     tracker.stop();
     _endSession();
   }
