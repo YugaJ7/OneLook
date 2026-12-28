@@ -66,6 +66,14 @@ class TrackerController extends GetxController {
   final loadError = false.obs;
   bool get isLoading => _loaded.length < 5 && !loadError.value;
 
+  /// What an empty list says: [text], unless the data isn't there (yet).
+  String emptyMessage(String text) {
+    if (loadError.value) {
+      return "Your data couldn't be loaded. Pull down on Home to try again.";
+    }
+    return isLoading ? 'Loading…' : text;
+  }
+
   final _subscriptions = <StreamSubscription<Object?>>[];
   Timer? _ticker;
   AppLifecycleListener? _lifecycle;
@@ -84,7 +92,7 @@ class TrackerController extends GetxController {
     _follow('readings', readingStore, loggedReadings);
     _ticker = Timer.periodic(const Duration(minutes: 1), (_) => _tick());
     _lifecycle = AppLifecycleListener(onResume: refreshAll);
-    _tick();
+    now.value = _clock();
     unawaited(refreshHealth());
   }
 
@@ -135,12 +143,17 @@ class TrackerController extends GetxController {
     loadError.value = true;
   }
 
-  void _tick() => now.value = _clock();
+  void _tick() {
+    final isNewDay = !isSameDay(now.value, _clock());
+    now.value = _clock();
+    // Yesterday's steps don't count for today.
+    if (isNewDay && isActive.value) unawaited(refreshHealth());
+  }
 
   Future<void> refreshAll() async {
     // A Firestore listener ends with its first error.
     if (loadError.value && isActive.value) return start();
-    _tick();
+    now.value = _clock();
     await refreshHealth();
   }
 
@@ -159,10 +172,12 @@ class TrackerController extends GetxController {
       final count = await health.steps(range.startOf(to), to);
       if (count != null) counts[range] = count;
     }
+    if (!isActive.value) return;
+    steps.assignAll(counts);
+    // Reading weeks of measurements takes a while.
     final readings =
         await health.readings(to.subtract(const Duration(days: 30)), to);
     if (!isActive.value) return;
-    steps.assignAll(counts);
     measuredReadings.assignAll(readings);
   }
 
