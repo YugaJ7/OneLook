@@ -11,7 +11,7 @@ class AppColors {
   static const peach = Color(0xFFEEC1C1);
   static const water = Color(0xFF99D7DB);
   static const babyBlue = Color(0xFFA6D0EE);
-  static const alert = Color(0xFFF59C9C);
+  static const alert = Color(0xFFEF8B8B);
   static const sunnyYellow = Color(0xFFF2D382);
 
   // Background Colors
@@ -22,6 +22,9 @@ class AppColors {
   static const peachLight = Color(0xFFF5E0DE);
   static const sunnyYellowLight = Color(0xFFFBECC4);
   static const babyBlueLight = Color(0xFFCFEBFF);
+
+  static const alertLight = Color(0xFFF5E0DE);
+  static const tileShadow = Color(0xCCEDEEFB);
 
   // Basic / UI Colors
   static const white = Color(0xFFFFFFFF);
