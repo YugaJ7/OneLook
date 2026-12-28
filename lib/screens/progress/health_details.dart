@@ -65,7 +65,6 @@ class HealthDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 20),
                   _ChartCard(metric: metric, controller: controller),
                   const SizedBox(height: 20),
-                  _LoggedReadings(metric: metric, controller: controller),
                   Text('Weekly summary', style: blue.headline3),
                   const SizedBox(height: 8),
                   Text(insight.description, style: grey.bodytext3),
@@ -77,6 +76,7 @@ class HealthDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   Text(insightsDisclaimer, style: grey.bodytext3),
                   const SizedBox(height: 24),
+                  _LoggedReadings(metric: metric, controller: controller),
                   AppButton(
                     label: 'Log a reading',
                     variant: AppButtonVariant.secondary,
