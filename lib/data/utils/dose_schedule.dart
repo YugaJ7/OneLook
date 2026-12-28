@@ -9,16 +9,18 @@ int calendarDaysBetween(DateTime from, DateTime to) =>
         .difference(DateTime.utc(from.year, from.month, from.day))
         .inDays;
 
-bool _isScheduled(String frequency, DateTime day, int dayIndex) {
+bool _isScheduled(SupplementModel supplement, DateTime day, int dayIndex) {
   final isWeekend =
       day.weekday == DateTime.saturday || day.weekday == DateTime.sunday;
-  switch (frequency) {
+  switch (supplement.frequency) {
     case 'Weekdays':
       return !isWeekend;
     case 'Weekends':
       return isWeekend;
     case 'Every other day':
       return dayIndex.isEven;
+    case SupplementModel.customDays:
+      return supplement.days.contains(day.weekday);
     default:
       return true;
   }
@@ -31,7 +33,7 @@ List<TodayDoseItem> dosesForDay(
   // endDate carries a time of day, so a finished supplement can still be
   // returned as active for part of the day after its last tracked one.
   if (dayIndex < 0 || dayIndex >= supplement.tracking.length) return [];
-  if (!_isScheduled(supplement.frequency, day, dayIndex)) return [];
+  if (!_isScheduled(supplement, day, dayIndex)) return [];
 
   final tracking = supplement.tracking[dayIndex];
   return [
@@ -40,6 +42,7 @@ List<TodayDoseItem> dosesForDay(
         docId: docId,
         name: supplement.name,
         form: supplement.form,
+        isMedication: supplement.isMedication,
         meal: supplement.meal,
         amount: supplement.dosageAmount,
         reminderBefore: supplement.reminderBefore,
