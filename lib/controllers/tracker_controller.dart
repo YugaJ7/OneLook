@@ -69,12 +69,14 @@ class TrackerController extends GetxController {
   final _subscriptions = <StreamSubscription<Object?>>[];
   Timer? _ticker;
   AppLifecycleListener? _lifecycle;
-  bool _isActive = false;
+
+  /// True while a user is signed in.
+  final isActive = false.obs;
 
   /// Starts following the signed-in user's data.
   void start() {
-    if (_isActive) stop();
-    _isActive = true;
+    if (isActive.value) stop();
+    isActive.value = true;
     _follow('activities', activityStore, activities);
     _follow('supplements', supplementStore, supplements);
     _follow('goals', goalStore, goals);
@@ -88,7 +90,7 @@ class TrackerController extends GetxController {
 
   /// Forgets everything, so the next user never sees it.
   void stop() {
-    _isActive = false;
+    isActive.value = false;
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
@@ -137,14 +139,14 @@ class TrackerController extends GetxController {
 
   Future<void> refreshAll() async {
     // A Firestore listener ends with its first error.
-    if (loadError.value && _isActive) return start();
+    if (loadError.value && isActive.value) return start();
     _tick();
     await refreshHealth();
   }
 
   Future<void> refreshHealth() async {
     final link = await health.check();
-    if (!_isActive) return;
+    if (!isActive.value) return;
     healthLink.value = link;
     if (link != HealthLink.linked) {
       steps.clear();
@@ -159,7 +161,7 @@ class TrackerController extends GetxController {
     }
     final readings =
         await health.readings(to.subtract(const Duration(days: 30)), to);
-    if (!_isActive) return;
+    if (!isActive.value) return;
     steps.assignAll(counts);
     measuredReadings.assignAll(readings);
   }
