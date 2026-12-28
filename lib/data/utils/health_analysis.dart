@@ -35,7 +35,7 @@ class HealthAnalysis {
   final List<HealthWeek> vitals;
   final List<HealthWeek> previousVitals;
 
-  /// The exercises done in the app this week.
+  /// The exercises done in the app that week.
   final List<ActivitySession> sessions;
 
   /// Null when the user has no hydration plan.
@@ -148,8 +148,8 @@ class HealthAnalysis {
       if (calories > 0) 'burned ${formatThousands(calories.round())} kcal',
     ];
     if (parts.isEmpty) return null;
-    return HealthInsight(InsightTone.neutral, 'On the move',
-        'You ${parts.join(' and ')} this week.');
+    return HealthInsight(
+        InsightTone.neutral, 'On the move', 'You ${parts.join(' and ')}.');
   }
 
   HealthInsight? _water() {

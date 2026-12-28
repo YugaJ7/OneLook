@@ -101,7 +101,9 @@ class _EmptyWeekBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'No readings this week. Link your watch or log a reading.',
+            showLinkWatch
+                ? 'No readings this week. Link your watch or log a reading.'
+                : 'No readings this week. Open a chart to log one.',
             style:
                 TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext2,
           ),

@@ -62,6 +62,8 @@ void main() {
     stores.health.state = HealthLink.linked;
     await openProgress(tester);
     expect(find.text('Link watch'), findsNothing);
+    expect(find.text('No readings this week. Open a chart to log one.'),
+        findsOneWidget);
   });
 
   testWidgets('renders gaps without inventing values and switches weeks',
