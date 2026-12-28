@@ -72,8 +72,7 @@ GoalProgress goalProgress(Goal goal, List<ActivitySession> sessions,
     return GoalProgress(goal, steps[goal.range]);
   }
   final start = goal.range.startOf(now);
-  final inPeriod = sessions
-      .where((s) => !s.startedAt.isBefore(start) && !s.startedAt.isAfter(now));
+  final inPeriod = sessions.where((s) => !s.startedAt.isBefore(start));
   final current = goal.kind == GoalKind.calories
       ? inPeriod.fold(0, (sum, s) => sum + s.calories)
       : inPeriod.fold(Duration.zero, (sum, s) => sum + s.elapsed).inMinutes;

@@ -5,8 +5,8 @@ import 'package:onelook/constants/app_color.dart';
 
 import '../support/fakes.dart';
 
-Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
-    MaterialApp(home: Scaffold(body: Center(child: child))));
+Future<void> _pump(WidgetTester tester, Widget child) =>
+    tester.pumpWidget(MaterialApp(home: Scaffold(body: Center(child: child))));
 
 void main() {
   setUp(setUpTestApp);
@@ -75,7 +75,8 @@ void main() {
     expect(values, [true, false]);
   });
 
-  testWidgets('ProgressRing never claims 100% early and clamps', (tester) async {
+  testWidgets('ProgressRing never claims 100% early and clamps',
+      (tester) async {
     await _pump(
         tester,
         const Column(children: [
@@ -86,8 +87,7 @@ void main() {
     expect(find.text('100%'), findsOneWidget);
   });
 
-  testWidgets('WheelPicker reports the value it is dragged to',
-      (tester) async {
+  testWidgets('WheelPicker reports the value it is dragged to', (tester) async {
     int? selected;
     await _pump(
       tester,
@@ -103,8 +103,7 @@ void main() {
     expect(selected, 3);
   });
 
-  testWidgets('WheelPicker follows a selection made elsewhere',
-      (tester) async {
+  testWidgets('WheelPicker follows a selection made elsewhere', (tester) async {
     Widget picker(int index) => WheelPicker(
         itemCount: 50,
         labelBuilder: (i) => 'v$i',

@@ -7,6 +7,7 @@ import 'package:onelook/controllers/auth/onboarding_controller.dart';
 import 'package:onelook/controllers/auth/sign_up_controller.dart';
 import 'package:onelook/controllers/home/home.dart';
 import 'package:onelook/controllers/home/navbar_controller.dart';
+import 'package:onelook/controllers/notifications/inbox_controller.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
@@ -121,6 +122,7 @@ void main() {
           ..goals.put('c', goal());
         Get.put(stores.tracker()).start();
         Get.put(NavbarController());
+        Get.put(InboxController());
         Get.put(HomeScreenController());
         return HomeScreen();
       },
@@ -150,6 +152,7 @@ void main() {
 
   testWidgets('greeting updates when the name arrives', (tester) async {
     Get.put(FakeStores().tracker());
+    Get.put(InboxController());
     Get.put(HomeScreenController());
     await tester.pumpWidget(GetMaterialApp(home: HomeScreen()));
     user.name.value = 'Asha';

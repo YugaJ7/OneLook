@@ -5,6 +5,7 @@ import 'package:onelook/components/widgets/bottomsheet/time_sheet.dart';
 import 'package:onelook/controllers/home/add_activity.dart';
 import 'package:onelook/controllers/home/add_supplement.dart';
 import 'package:onelook/controllers/home/home.dart';
+import 'package:onelook/controllers/notifications/inbox_controller.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
@@ -36,6 +37,7 @@ void main() {
         ...managerRoutes,
       ],
     ));
+    Get.put(InboxController());
     Get.put(HomeScreenController());
     Get.toNamed(route, arguments: arguments);
     await tester.pumpAndSettle();

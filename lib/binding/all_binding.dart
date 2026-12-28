@@ -6,9 +6,13 @@ import 'package:onelook/controllers/auth/sign_up_controller.dart';
 import 'package:onelook/controllers/auth/splash_controller.dart';
 import 'package:onelook/controllers/home/home.dart';
 import 'package:onelook/controllers/home/navbar_controller.dart';
+import 'package:onelook/controllers/notifications/inbox_controller.dart';
+import 'package:onelook/controllers/notifications/reminder_controller.dart';
+import 'package:onelook/controllers/settings/notification_settings_controller.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
+import 'package:onelook/data/services/notification_service.dart';
 
 class InitialBinding implements Bindings {
   @override
@@ -16,7 +20,19 @@ class InitialBinding implements Bindings {
     // UserController starts the tracker, which needs the repository.
     Get.put<AuthRepository>(AuthRepository(), permanent: true);
     Get.put<TrackerController>(TrackerController(), permanent: true);
+    Get.put<NotificationSettingsController>(NotificationSettingsController(),
+        permanent: true);
+    Get.put<InboxController>(InboxController(), permanent: true);
+    Get.put<ReminderController>(
+        ReminderController(DeviceNotificationService(onTap: _openInbox)),
+        permanent: true);
     Get.put<UserController>(UserController(), permanent: true);
+  }
+}
+
+void _openInbox() {
+  if (Get.find<TrackerController>().isActive.value) {
+    Get.toNamed('/notifications');
   }
 }
 
