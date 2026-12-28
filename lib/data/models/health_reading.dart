@@ -1,4 +1,5 @@
 import 'package:onelook/data/models/health_metric.dart';
+import 'package:onelook/data/utils/number_label.dart';
 import 'package:onelook/data/utils/parse.dart';
 
 /// One measurement, typed in by the user or read from Health Connect.
@@ -41,15 +42,11 @@ class HealthReading {
     );
   }
 
-  static String _number(double value) => value == value.roundToDouble()
-      ? value.toStringAsFixed(0)
-      : value.toStringAsFixed(1);
-
   String get label => switch (metric) {
         HealthMetric.ecg => value == ecgNormal ? 'Normal' : 'Irregular',
         HealthMetric.bloodPressure =>
-          '${_number(value)} / ${secondValue == null ? '–' : _number(secondValue!)}',
-        _ => '${_number(value)} ${metric.unit}',
+          '${formatNumber(value)} / ${secondValue == null ? '–' : formatNumber(secondValue!)}',
+        _ => '${formatNumber(value)} ${metric.unit}',
       };
 
   Map<String, dynamic> toMap() => {

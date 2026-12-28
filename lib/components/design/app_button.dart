@@ -5,7 +5,7 @@ import 'package:onelook/constants/app_color.dart';
 
 enum AppButtonVariant { primary, secondary }
 
-enum AppButtonIcon { arrow, add, cancel, none }
+enum AppButtonIcon { arrow, add, cancel, download, email, none }
 
 /// The full-width button of the design system. A null [onPressed] shows the
 /// inactive state.
@@ -57,6 +57,8 @@ class AppButton extends StatelessWidget {
       AppButtonIcon.arrow => AppIcon('arrow_right', color: _foreground),
       AppButtonIcon.add => Icon(Icons.add_circle_outline, color: _foreground),
       AppButtonIcon.cancel => Icon(Icons.cancel_outlined, color: _foreground),
+      AppButtonIcon.download => AppIcon('download_pdf', color: _foreground),
+      AppButtonIcon.email => AppIcon('send_email', color: _foreground),
       AppButtonIcon.none => const SizedBox.square(dimension: 24),
     };
   }
