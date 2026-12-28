@@ -12,6 +12,7 @@ import 'package:onelook/data/models/notification_settings.dart';
 import 'package:onelook/data/models/planned_reminder.dart';
 import 'package:onelook/data/services/notification_service.dart';
 import 'package:onelook/screens/notifications/notifications.dart';
+import 'package:onelook/screens/settings/notification_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fakes.dart';
@@ -159,6 +160,21 @@ void main() {
       await run(tester);
       expect(service.schedules, schedules + 1);
       expect(Get.find<ReminderController>().isOnTime.value, isTrue);
+    });
+
+    testWidgets('can be put on time from the settings', (tester) async {
+      await open(tester);
+      await tester
+          .pumpWidget(const GetMaterialApp(home: NotificationSettingsScreen()));
+      await tester.pumpAndSettle();
+      expect(find.text('On-time reminders'), findsOneWidget);
+
+      await tester.tap(find.text('Allow'));
+      await run(tester);
+      await tester.pumpAndSettle();
+
+      expect(service.isOnTime, isTrue);
+      expect(find.text('On-time reminders'), findsNothing);
     });
 
     testWidgets('follow the water that was drunk', (tester) async {

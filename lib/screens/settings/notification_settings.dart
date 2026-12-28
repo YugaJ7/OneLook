@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:onelook/components/design/design.dart';
+import 'package:onelook/components/tiles/on_time_banner.dart';
 import 'package:onelook/constants/app_color.dart';
+import 'package:onelook/controllers/notifications/reminder_controller.dart';
 import 'package:onelook/controllers/settings/notification_settings_controller.dart';
 
 class NotificationSettingsScreen extends StatelessWidget {
@@ -70,6 +72,8 @@ class NotificationSettingsScreen extends StatelessWidget {
                                 onTap: () => Get.toNamed(
                                     '/notification_settings/reports'),
                               ),
+                              if (Get.isRegistered<ReminderController>())
+                                const OnTimeBanner(),
                             ],
                           ),
                         ),
