@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:onelook/components/design/design.dart';
 import 'package:onelook/components/style/text.dart';
 import 'package:onelook/constants/app_color.dart';
+import 'package:onelook/controllers/tracker_controller.dart';
 
 /// Asks what kind of task to add, and opens its form.
 class TaskCategoryDialog extends StatelessWidget {
@@ -43,6 +44,15 @@ class TaskCategoryDialog extends StatelessWidget {
                     _buildOption('Activity', '/add_activity'),
                     const SizedBox(height: 20),
                     _buildOption('Supplement', '/add_supplement'),
+                    const SizedBox(height: 20),
+                    _buildOption(
+                      'Hydration',
+                      Get.isRegistered<TrackerController>() &&
+                              Get.find<TrackerController>().hydrationPlan !=
+                                  null
+                          ? '/hydration'
+                          : '/hydration_plan',
+                    ),
                   ],
                 ),
               ),
