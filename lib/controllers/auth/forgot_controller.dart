@@ -1,44 +1,22 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:onelook/controllers/auth/auth_form.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
 
-class ForgotController extends GetxController {
+class ForgotController extends GetxController with AuthForm {
   final AuthRepository _authRepo = Get.find();
 
-  var emailController = TextEditingController();
-  var isLoading = false.obs;
+  final emailController = TextEditingController();
 
-  void confirmEmail() async {
-    if (isLoading.value) return;
-
+  Future<void> confirmEmail() async {
     final email = emailController.text.trim();
     if (email.isEmpty) {
-      _showError('Please enter your email');
+      showError('Please enter your email');
       return;
     }
-
-    isLoading.value = true;
-    try {
-      await _authRepo.sendPasswordReset(email);
-      // Closed means the user went back while the email was being sent.
-      if (!isClosed) Get.offAllNamed('/confirm');
-    } catch (e) {
-      if (isClosed) return;
-      _showError(e.toString().replaceFirst('Exception: ', ''));
-    } finally {
-      isLoading.value = false;
-    }
-  }
-
-  void _showError(String message) {
-    Get.snackbar(
-      'Error',
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-      duration: Duration(seconds: 2),
-      backgroundColor: Colors.red,
-      colorText: Colors.white,
-    );
+    final isSent = await run(() => _authRepo.sendPasswordReset(email));
+    // Closed means the user went back while the email was being sent.
+    if (isSent && !isClosed) Get.offAllNamed('/confirm');
   }
 
   @override

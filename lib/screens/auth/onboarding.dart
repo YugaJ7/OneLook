@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:onelook/components/style/button.dart';
-import 'package:onelook/components/widgets/buttons/outlined_button.dart';
+import 'package:onelook/components/design/design.dart';
 import 'package:onelook/constants/app_color.dart';
 import 'package:onelook/controllers/auth/onboarding_controller.dart';
 import 'package:onelook/components/style/text.dart';
@@ -73,13 +72,13 @@ class OnboardingScreen extends StatelessWidget {
             ],
           ),
           Positioned(
-            top: 40,
-            right: 20,
-            child: CustomOutlinedButton(
-              text: 'Skip Intro',
-              onPressed: () => Get.offNamed('/login'),
-              textStyle: TextStyles.buttontext2,
-              buttonStyle: ButtonStyles.smallprimary,
+            top: 12,
+            right: 24,
+            child: SafeArea(
+              child: AppSmallButton(
+                label: 'Skip intro',
+                onPressed: () => Get.offNamed('/login'),
+              ),
             ),
           ),
         ],

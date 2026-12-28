@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:onelook/components/style/button.dart';
-import 'package:onelook/components/widgets/buttons/elevated_button.dart';
-import 'package:onelook/components/widgets/buttons/social_button.dart';
-import 'package:onelook/components/widgets/common/fill_scroll_view.dart';
-import 'package:onelook/components/widgets/textfield/auth_text_field.dart';
-import '../../components/style/text.dart';
-import '../../constants/app_color.dart';
-import '../../controllers/auth/login_controller.dart';
+import 'package:onelook/components/auth/auth_page.dart';
+import 'package:onelook/components/design/design.dart';
+import 'package:onelook/components/style/text.dart';
+import 'package:onelook/constants/app_color.dart';
+import 'package:onelook/controllers/auth/login_controller.dart';
 
 class LoginScreen extends StatelessWidget {
   final LoginController controller = Get.find();
@@ -15,43 +12,28 @@ class LoginScreen extends StatelessWidget {
   LoginScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: FillScrollView(
-        top: [
-          SizedBox(height: MediaQuery.of(context).size.height * 0.075),
-          Center(
-            child: Text(
-              "Welcome back",
-              style:
-                  TextStyles.withColor(textcolor: AppColors.deepBlue).headline1,
-            ),
-          ),
-          SizedBox(height: 20),
-
-          //Email Text Field
-          AuthTextField(
+  Widget build(BuildContext context) => AuthPage(
+        title: 'Welcome back',
+        fields: [
+          AppInput(
             label: 'E-mail',
             hint: 'Enter your e-mail here',
-            icon: 'assets/login_sign/email.png',
+            icon: 'email',
             controller: controller.emailController,
-            obscureText: false.obs,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
           ),
-          SizedBox(height: 20),
-
-          //Password Text Field
-          AuthTextField(
+          const SizedBox(height: 20),
+          AppInput(
             label: 'Password',
-            hint: 'Enter your password',
-            icon: 'assets/login_sign/locked.png',
+            hint: 'Place the password here',
+            icon: 'locked',
             controller: controller.passwordController,
-            obscureText: controller.obscureText,
-            toggleObscureText: controller.toggleObscureText,
+            isPassword: true,
+            autofillHints: const [AutofillHints.password],
+            onSubmitted: controller.login,
           ),
-          SizedBox(height: 20),
-
-          //Forgot Password Text Button
+          const SizedBox(height: 8),
           Center(
             child: TextButton(
               onPressed: () => Get.toNamed('/forgotpassword'),
@@ -63,71 +45,18 @@ class LoginScreen extends StatelessWidget {
             ),
           ),
         ],
-        bottom: [
-          //Login Elevated Button
-          Obx(() => SizedBox(
-                height: 60,
-                width: double.infinity,
-                child: CustomElevatedButton(
-                  text: controller.isLoading.value ? 'Logging in...' : 'Log in',
-                  buttonStyle: ButtonStyles.buttonprimary,
-                  textStyle: TextStyles.buttontext1,
-                  onPressed: controller.login,
-                ),
+        actions: [
+          Obx(() => AppButton(
+                label: 'Log in',
+                isLoading: controller.isLoading.value,
+                onPressed: controller.login,
               )),
-          SizedBox(height: 20),
-
-          Row(
-            children: [
-              Expanded(
-                  child: Divider(color: AppColors.lightGrey, thickness: 1.5)),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  "Or",
-                  style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                      .bodytext3,
-                ),
-              ),
-              Expanded(
-                  child: Divider(color: AppColors.lightGrey, thickness: 1.5)),
-            ],
+          const SizedBox(height: 20),
+          const AuthSwitch(
+            question: "Don't have an account yet?",
+            label: 'Sign up',
+            route: '/signup',
           ),
-          SizedBox(height: 20),
-
-          //Social Login Buttons
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SocialButton(assetPath: 'assets/login_sign/google.png'),
-              SizedBox(width: 50),
-              SocialButton(assetPath: 'assets/login_sign/facebook.png'),
-            ],
-          ),
-          SizedBox(height: 20),
-
-          //Sign Up Option
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                "Don't have an account yet? ",
-                style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                    .bodytext3,
-              ),
-              TextButton(
-                onPressed: () => Get.offNamed('/signup'),
-                child: Text(
-                  "Sign up",
-                  style: TextStyles.withColor(textcolor: AppColors.purplePlum)
-                      .bodytext3,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 45),
         ],
-      ),
-    );
-  }
+      );
 }

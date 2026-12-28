@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:onelook/components/style/button.dart';
-import 'package:onelook/components/widgets/buttons/elevated_button.dart';
-import 'package:onelook/components/widgets/common/fill_scroll_view.dart';
-import 'package:onelook/components/widgets/textfield/auth_text_field.dart';
-import '../../components/style/text.dart';
-import '../../components/widgets/buttons/social_button.dart';
-import '../../constants/app_color.dart';
-import '../../controllers/auth/sign_up_controller.dart';
+import 'package:onelook/components/auth/auth_page.dart';
+import 'package:onelook/components/design/design.dart';
+import 'package:onelook/components/form/password_rules_list.dart';
+import 'package:onelook/components/style/text.dart';
+import 'package:onelook/constants/app_color.dart';
+import 'package:onelook/constants/app_links.dart';
+import 'package:onelook/controllers/auth/sign_up_controller.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SignUpScreen extends StatelessWidget {
   final SignUpController controller = Get.find();
@@ -15,205 +15,90 @@ class SignUpScreen extends StatelessWidget {
   SignUpScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: FillScrollView(
-        top: [
-          SizedBox(height: MediaQuery.of(context).size.height * 0.075),
-          Center(
-            child: Text(
-              "Create an account",
-              style:
-                  TextStyles.withColor(textcolor: AppColors.deepBlue).headline1,
-            ),
-          ),
-          SizedBox(height: 20),
-
-          // Full Name Field
-          AuthTextField(
-            label: "Full Name",
-            hint: "Enter your name",
-            icon: 'assets/login_sign/profile.png',
+  Widget build(BuildContext context) => AuthPage(
+        title: 'Create an account',
+        fields: [
+          AppInput(
+            label: 'Full Name',
+            hint: 'Enter your name',
+            icon: 'username',
             controller: controller.fullNameController,
-            obscureText: false.obs,
+            textCapitalization: TextCapitalization.words,
+            autofillHints: const [AutofillHints.name],
           ),
-          SizedBox(height: 12),
-
-          //Email Field
-          AuthTextField(
-            label: "E-mail",
-            hint: "Enter your e-mail here",
-            icon: 'assets/login_sign/email.png',
+          const SizedBox(height: 12),
+          AppInput(
+            label: 'E-mail',
+            hint: 'Enter your e-mail here',
+            icon: 'email',
             controller: controller.emailController,
-            obscureText: false.obs,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
           ),
-          SizedBox(height: 12),
-
-          //Password Field
-          Text(
-            "Password",
-            style:
-                TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext2,
+          const SizedBox(height: 12),
+          AppInput(
+            label: 'Password',
+            hint: 'Place the password here',
+            icon: 'locked',
+            controller: controller.passwordController,
+            isPassword: true,
+            autofillHints: const [AutofillHints.newPassword],
+            onSubmitted: controller.signUp,
           ),
-          SizedBox(height: 4),
-          Obx(() => TextField(
-                cursorColor: AppColors.darkGrey,
-                style: TextStyles.withColor(textcolor: AppColors.darkGrey)
-                    .bodytext2,
-                controller: controller.passwordController,
-                obscureText: controller.obscureText.value,
-                onChanged: (value) => controller.validatePassword(value),
-                decoration: InputDecoration(
-                  hintText: "Place the password here",
-                  hintStyle: TextStyles.withColor(textcolor: AppColors.darkGrey)
-                      .bodytext2,
-                  prefixIcon: Image.asset(
-                    'assets/login_sign/locked.png',
-                    scale: 3,
-                  ),
-                  suffixIcon: IconButton(
-                    color: AppColors.darkGrey,
-                    icon: Icon(controller.obscureText.value
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined),
-                    onPressed: controller.toggleObscureText,
-                  ),
-                  focusColor: AppColors.lilacPetals,
-                  enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: AppColors.lilacPetalsDark),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: AppColors.lilacPetalsDark),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  fillColor: AppColors.lilacPetals,
-                  filled: true,
-                ),
-              )),
-          SizedBox(height: 10),
-
-          _buildValidationRow("At least 8 characters", controller.hasMinLength),
-          SizedBox(height: 8),
-          _buildValidationRow(
-            "Both uppercase and lowercase characters",
-            controller.hasUpperLower,
-          ),
-          SizedBox(height: 8),
-          _buildValidationRow(
-            "At least one number or symbol",
-            controller.hasNumberOrSymbol,
-          ),
-          SizedBox(height: 20),
-          Divider(color: AppColors.lightGrey, thickness: 1.5),
-          SizedBox(height: 20),
-          Row(
-            children: [
-              Obx(() => Checkbox(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    side: BorderSide(color: AppColors.darkGrey),
-                    checkColor: AppColors.purplePlum,
-                    value: controller.isChecked.value,
-                    onChanged: (value) {
-                      controller.isChecked.value = value ?? false;
-                      controller.updateButtonState();
-                    },
-                  )),
-              Expanded(
-                child: Text(
-                  "By continuing you accept our Privacy Policy and Terms of Use",
-                  style: TextStyles.withColor(textcolor: AppColors.darkGrey)
-                      .bodytext3,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 20),
-          //Sign Up Button
-          Obx(() => SizedBox(
-                height: 60,
-                width: double.infinity,
-                child: CustomElevatedButton(
-                  text:
-                      controller.isLoading.value ? 'Signing up...' : 'Sign Up',
-                  buttonStyle: ButtonStyles.buttonprimary,
-                  textStyle: TextStyles.buttontext1,
-                  onPressed: controller.signUp,
-                ),
-              )),
-          SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                  child: Divider(color: AppColors.lightGrey, thickness: 1.5)),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  "Or",
-                  style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                      .bodytext3,
-                ),
-              ),
-              Expanded(
-                  child: Divider(color: AppColors.lightGrey, thickness: 1.5)),
-            ],
-          ),
-          SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SocialButton(assetPath: "assets/login_sign/google.png"),
-              SizedBox(width: 50),
-              SocialButton(assetPath: "assets/login_sign/facebook.png"),
-            ],
-          ),
-          SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                "Already have an account? ",
-                style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                    .bodytext3,
-              ),
-              TextButton(
-                onPressed: () => Get.offNamed('/login'),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  foregroundColor: Colors.transparent,
-                  backgroundColor: Colors.transparent,
-                ),
-                child: Text(
-                  "Log in",
-                  style: TextStyles.withColor(textcolor: AppColors.purplePlum)
-                      .bodytext3,
-                ),
-              ),
-            ],
-          ),
-          //SizedBox(height: 45),
+          PasswordRulesList(controller: controller.passwordController),
+          const SizedBox(height: 20),
+          const Divider(color: AppColors.lightGrey, height: 1),
+          const SizedBox(height: 12),
+          _buildConsent(),
         ],
-      ),
+        actions: [
+          Obx(() => AppButton(
+                label: 'Sign Up',
+                isLoading: controller.isLoading.value,
+                onPressed: controller.signUp,
+              )),
+          const SizedBox(height: 20),
+          const AuthSwitch(
+            question: 'Already have an account?',
+            label: 'Log in',
+            route: '/login',
+          ),
+        ],
+      );
+
+  Widget _buildConsent() {
+    final grey = TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext3;
+    return Row(
+      children: [
+        Obx(() => Checkbox(
+              semanticLabel: 'Accept the Privacy Policy',
+              activeColor: AppColors.purplePlum,
+              value: controller.isChecked.value,
+              onChanged: (value) => controller.isChecked.value = value ?? false,
+            )),
+        Expanded(
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('By continuing you accept our ', style: grey),
+              InkWell(
+                onTap: _openPolicy,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text('Privacy Policy',
+                      style: grey.copyWith(color: AppColors.purplePlum)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildValidationRow(String text, RxBool isValid) {
-    return Obx(() => Row(
-          children: [
-            Icon(isValid.value ? Icons.check : Icons.close,
-                color: isValid.value ? Colors.green : Colors.red),
-            SizedBox(width: 8),
-            Text(
-              text,
-              style:
-                  TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext3,
-            ),
-          ],
-        ));
+  Future<void> _openPolicy() async {
+    final isOpen = await launchUrl(Uri.parse(AppLinks.privacyPolicy),
+        mode: LaunchMode.externalApplication);
+    if (!isOpen) controller.showError("Couldn't open the Privacy Policy.");
   }
 }

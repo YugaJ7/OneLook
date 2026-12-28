@@ -31,6 +31,12 @@ class FakeNotificationService implements NotificationService {
       scheduled = reminders;
 
   @override
+  Future<void> cancelAll() async {
+    scheduled = const [];
+    shown.clear();
+  }
+
+  @override
   Future<void> show(String title, String body) async => shown.add(body);
 }
 
@@ -85,6 +91,9 @@ void main() {
       final reopened = Get.put(InboxController());
       await tester.pumpAndSettle();
       expect(reopened.items, hasLength(2));
+
+      await reopened.clear();
+      expect(reopened.items, hasLength(3));
     });
 
     testWidgets('says so when there is nothing', (tester) async {
@@ -125,6 +134,26 @@ void main() {
       await run(tester);
       expect(service.scheduled, isEmpty);
       expect(service.permissionRequests, 1);
+    });
+
+    testWidgets('are cleared at once when the user logs out', (tester) async {
+      stores.goals.put('g', goal(kind: GoalKind.exercise, target: 10));
+      stores.sessions.put('s', session(at: DateTime.now()));
+      await open(tester);
+      final settings = Get.find<NotificationSettingsController>();
+      await settings.change(const NotificationSettings(goalCompletion: false));
+      expect(service.scheduled, isNotEmpty);
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.getStringList('announced_goals'), hasLength(1));
+
+      tracker.stop();
+      await Get.find<ReminderController>().clear();
+      await settings.reset();
+      expect(service.scheduled, isEmpty);
+      expect(preferences.getStringList('announced_goals'), isNull);
+      expect(settings.settings.value.goalCompletion, isTrue);
+      await run(tester);
+      expect(service.scheduled, isEmpty);
     });
 
     testWidgets('stop when notifications are turned off', (tester) async {

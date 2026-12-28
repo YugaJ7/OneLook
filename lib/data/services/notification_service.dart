@@ -16,6 +16,9 @@ abstract interface class NotificationService {
   Future<void> schedule(List<PlannedReminder> reminders);
 
   Future<void> show(String title, String body);
+
+  /// Removes scheduled reminders and those already in the notification shade.
+  Future<void> cancelAll();
 }
 
 class DeviceNotificationService implements NotificationService {
@@ -100,6 +103,13 @@ class DeviceNotificationService implements NotificationService {
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }
+  }
+
+  @override
+  Future<void> cancelAll() async {
+    if (!_isSupported) return;
+    await _initialize();
+    await _plugin.cancelAll();
   }
 
   @override

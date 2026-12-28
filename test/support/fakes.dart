@@ -31,10 +31,36 @@ class FakeAuthRepository extends Fake implements AuthRepository {
     if (error != null) throw error!;
     resetEmails.add(email);
   }
+
+  /// The account changes that were asked for, in order.
+  final List<String> changes = [];
+
+  Future<void> _change(String change) async {
+    if (error != null) throw error!;
+    changes.add(change);
+  }
+
+  @override
+  Future<void> updateName(String name) => _change('name $name');
+
+  @override
+  Future<void> changeEmail({required String email, required String password}) =>
+      _change('email $email $password');
+
+  @override
+  Future<void> changePassword(
+          {required String current, required String next}) =>
+      _change('password $current $next');
+
+  @override
+  Future<void> logout() => _change('logout');
 }
 
 class FakeUserController extends GetxController implements UserController {
   final name = ''.obs;
+
+  @override
+  String get userEmail => 'me@example.com';
 
   @override
   String get userName => name.value;

@@ -25,6 +25,9 @@ class NotificationSettingsController extends GetxController {
     settings.value = await _repository.load();
   }
 
+  /// Back to the defaults, for the next user of this phone.
+  Future<void> reset() => change(const NotificationSettings());
+
   /// Applies [next] immediately, persists it, and invokes [onChanged].
   /// Rolls back to the previous value and shows an error snackbar if saving
   /// fails.

@@ -1,87 +1,40 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:onelook/controllers/auth/auth_form.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
+import 'package:onelook/data/utils/password_rules.dart';
 
-class SignUpController extends GetxController {
+class SignUpController extends GetxController with AuthForm {
   final AuthRepository _authRepo = Get.find();
 
-  var fullNameController = TextEditingController();
-  var emailController = TextEditingController();
-  var passwordController = TextEditingController();
-  var obscureText = true.obs;
+  final fullNameController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final isChecked = false.obs;
 
-  var hasMinLength = false.obs;
-  var hasUpperLower = false.obs;
-  var hasNumberOrSymbol = false.obs;
-  var isChecked = false.obs;
-  var isButtonEnabled = false.obs;
-  var isLoading = false.obs;
-
-  void toggleObscureText() {
-    obscureText.value = !obscureText.value;
+  String? _problem(String name, String email, String password) {
+    if (name.isEmpty || email.isEmpty || password.isEmpty) {
+      return 'Please fill all fields';
+    }
+    if (!PasswordRule.allMetBy(password)) {
+      return "The password doesn't meet all the rules yet.";
+    }
+    return isChecked.value ? null : 'Please accept the Privacy Policy.';
   }
 
-  void validatePassword(String password) {
-    hasMinLength.value = password.length >= 8;
-    hasUpperLower.value = RegExp(r'(?=.*[a-z])(?=.*[A-Z])').hasMatch(password);
-    hasNumberOrSymbol.value =
-        RegExp(r'(?=.*\d)|(?=.*[!@#\$%^&*(),.?":{}|<>])').hasMatch(password);
-    updateButtonState();
-  }
-
-  void updateButtonState() {
-    isButtonEnabled.value = hasMinLength.value &&
-        hasUpperLower.value &&
-        hasNumberOrSymbol.value &&
-        isChecked.value;
-  }
-
-  void signUp() async {
-    if (isLoading.value) return;
-
+  Future<void> signUp() async {
     final name = fullNameController.text.trim();
     final email = emailController.text.trim();
-    final password = passwordController.text.trim();
-    if (name.isEmpty || email.isEmpty || password.isEmpty) {
-      _showError('Please fill all fields');
+    final password = passwordController.text;
+    final problem = _problem(name, email, password);
+    if (problem != null) {
+      showError(problem);
       return;
     }
-
-    if (!hasMinLength.value || !hasUpperLower.value || !hasNumberOrSymbol.value) {
-      String errorMessage = 'Password must meet the following:\n';
-      if (!hasMinLength.value) errorMessage += '- At least 8 characters\n';
-      if (!hasUpperLower.value) errorMessage += '- Upper & lowercase letters\n';
-      if (!hasNumberOrSymbol.value) errorMessage += '- Number or special symbol';
-      _showError(errorMessage);
-      return;
-    }
-
-    if (!isChecked.value) {
-      _showError('Please accept the privacy policy and terms.');
-      return;
-    }
-
-    isLoading.value = true;
-
-    try {
-      await _authRepo.signUp(name: name, email: email, password: password);
-      // Navigate to navbar after success
+    if (await run(
+        () => _authRepo.signUp(name: name, email: email, password: password))) {
       Get.offAllNamed('/navbar');
-    } catch (e) {
-      _showError(e.toString().replaceFirst('Exception: ', ''));
-    } finally {
-      isLoading.value = false;
     }
-  }
-  void _showError(String message) {
-    Get.snackbar(
-      'Error',
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-      duration: Duration(seconds: 2),
-      backgroundColor: Colors.red,
-      colorText: Colors.white,
-    );
   }
 
   @override

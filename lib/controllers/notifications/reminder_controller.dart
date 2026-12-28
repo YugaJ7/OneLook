@@ -50,6 +50,22 @@ class ReminderController extends GetxController {
     super.onClose();
   }
 
+  /// Removes everything this user was or would be reminded of.
+  Future<void> clear() {
+    _pending?.cancel();
+    return _lastRun = _lastRun.then((_) => _clear());
+  }
+
+  Future<void> _clear() async {
+    try {
+      await _service.cancelAll();
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.remove(_announcedKey);
+    } catch (e) {
+      log('Clearing reminders failed: $e');
+    }
+  }
+
   // Several lists change at once when the data loads.
   void _planSoon() {
     _pending?.cancel();
