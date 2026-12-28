@@ -30,60 +30,63 @@ class HealthDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.white,
-      body: ListView(
-        padding: EdgeInsets.only(
-            top: topInset(context), bottom: bottomSpace(context)),
-        children: [
-          const CloseHeader(height: 44),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Image.asset('assets/icons/${metric.icon}.png',
-                    width: 44, height: 44),
-                const SizedBox(height: 8),
-                Semantics(
-                  header: true,
-                  child: Text('${metric.title} details', style: blue.headline2),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const AppIcon('calendar',
-                        size: 16, color: AppColors.darkGrey),
-                    const SizedBox(width: 8),
-                    Obx(() => Text(
-                          weekRange(controller.weekStart.value),
-                          style: grey.bodytext3,
-                        )),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                _ChartCard(metric: metric, controller: controller),
-                const SizedBox(height: 20),
-                Text('Weekly summary', style: blue.headline3),
-                const SizedBox(height: 8),
-                Text(insight.description, style: grey.bodytext3),
-                const SizedBox(height: 20),
-                Text('Insights for you', style: blue.headline3),
-                const SizedBox(height: 8),
-                for (int i = 0; i < insight.tips.length; i++)
-                  NumberedRow(number: i + 1, text: insight.tips[i]),
-                const SizedBox(height: 16),
-                Text(insightsDisclaimer, style: grey.bodytext3),
-                const SizedBox(height: 24),
-                AppButton(
-                  label: 'Log a reading',
-                  variant: AppButtonVariant.secondary,
-                  icon: AppButtonIcon.add,
-                  onPressed: () =>
-                      Get.toNamed('/log_reading', arguments: metric),
-                ),
-              ],
+      body: Padding(
+        padding: EdgeInsets.only(top: closeHeaderInset(context)),
+        child: ListView(
+          padding: EdgeInsets.only(bottom: bottomSpace(context)),
+          children: [
+            const CloseHeader(height: 44),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Image.asset('assets/icons/${metric.icon}.png',
+                      width: 44, height: 44),
+                  const SizedBox(height: 8),
+                  Semantics(
+                    header: true,
+                    child:
+                        Text('${metric.title} details', style: blue.headline2),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const AppIcon('calendar',
+                          size: 16, color: AppColors.darkGrey),
+                      const SizedBox(width: 8),
+                      Obx(() => Text(
+                            weekRange(controller.weekStart.value),
+                            style: grey.bodytext3,
+                          )),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  _ChartCard(metric: metric, controller: controller),
+                  const SizedBox(height: 20),
+                  Text('Weekly summary', style: blue.headline3),
+                  const SizedBox(height: 8),
+                  Text(insight.description, style: grey.bodytext3),
+                  const SizedBox(height: 20),
+                  Text('Insights for you', style: blue.headline3),
+                  const SizedBox(height: 8),
+                  for (int i = 0; i < insight.tips.length; i++)
+                    NumberedRow(number: i + 1, text: insight.tips[i]),
+                  const SizedBox(height: 16),
+                  Text(insightsDisclaimer, style: grey.bodytext3),
+                  const SizedBox(height: 24),
+                  AppButton(
+                    label: 'Log a reading',
+                    variant: AppButtonVariant.secondary,
+                    icon: AppButtonIcon.add,
+                    onPressed: () =>
+                        Get.toNamed('/log_reading', arguments: metric),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

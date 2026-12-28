@@ -11,6 +11,7 @@ import 'package:onelook/components/widgets/dialog/task_category_dialog.dart';
 import 'package:onelook/constants/app_color.dart';
 import 'package:onelook/controllers/home/home.dart';
 import 'package:onelook/controllers/home/navbar_controller.dart';
+import 'package:onelook/controllers/progress/progress_controller.dart';
 import 'package:onelook/data/models/health_metric.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -22,32 +23,34 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.lilacPetals,
-        body: RefreshIndicator(
-          color: AppColors.purplePlum,
-          edgeOffset: topInset(context),
-          onRefresh: controller.tracker.refreshAll,
-          child: ListView(
-            padding: EdgeInsets.only(top: topInset(context) - 4, bottom: 32),
-            children: [
-              _buildHeader(),
-              _buildGreeting(context),
-              _buildSectionHeader(
-                title: 'Health stats',
-                icon: 'assets/ui/calendar.svg',
-                action: 'Weekly',
-                onTap: () => Get.find<NavbarController>()
-                    .changeIndex(NavbarController.progressTab),
-              ),
-              _buildStats(),
-              const SizedBox(height: 33),
-              _buildSectionHeader(
-                title: 'To-do list',
-                icon: 'assets/icons/add.svg',
-                action: 'Add task',
-                onTap: () => TaskCategoryDialog.show(context),
-              ),
-              Obx(_buildTasks),
-            ],
+        body: Padding(
+          padding: EdgeInsets.only(top: topInset(context) - 4),
+          child: RefreshIndicator(
+            color: AppColors.purplePlum,
+            onRefresh: controller.tracker.refreshAll,
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 32),
+              children: [
+                _buildHeader(),
+                _buildGreeting(context),
+                _buildSectionHeader(
+                  title: 'Health stats',
+                  icon: 'assets/ui/calendar.svg',
+                  action: 'Weekly',
+                  onTap: () => Get.find<NavbarController>()
+                      .changeIndex(NavbarController.progressTab),
+                ),
+                _buildStats(),
+                const SizedBox(height: 33),
+                _buildSectionHeader(
+                  title: 'To-do list',
+                  icon: 'assets/icons/add.svg',
+                  action: 'Add task',
+                  onTap: () => TaskCategoryDialog.show(context),
+                ),
+                Obx(_buildTasks),
+              ],
+            ),
           ),
         ),
       );
@@ -137,12 +140,19 @@ class HomeScreen extends StatelessWidget {
             return Obx(() => HealthCard(
                   metric: metric,
                   reading: controller.tracker.latestReading(metric),
-                  onTap: () =>
-                      Get.toNamed('/health_details', arguments: metric),
+                  onTap: () => _openDetails(metric),
                 ));
           },
         ),
       );
+
+  // The card shows the latest reading, so not a week chosen earlier.
+  void _openDetails(HealthMetric metric) {
+    if (Get.isRegistered<ProgressController>()) {
+      Get.find<ProgressController>().showCurrentWeek();
+    }
+    Get.toNamed('/health_details', arguments: metric);
+  }
 
   Widget _buildTasks() {
     final tracker = controller.tracker;

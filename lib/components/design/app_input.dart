@@ -96,9 +96,13 @@ class _AppInputState extends State<AppInput> {
     );
   }
 
-  Widget _buildToggle() => IconButton(
-        tooltip: _isHidden ? 'Show password' : 'Hide password',
-        onPressed: () => setState(() => _isHidden = !_isHidden),
-        icon: AppIcon(_isHidden ? 'hide_password' : 'show_password', size: 18),
+  // Out of the focus order: Next on the keyboard goes to the next field.
+  Widget _buildToggle() => ExcludeFocus(
+        child: IconButton(
+          tooltip: _isHidden ? 'Show password' : 'Hide password',
+          onPressed: () => setState(() => _isHidden = !_isHidden),
+          icon:
+              AppIcon(_isHidden ? 'hide_password' : 'show_password', size: 18),
+        ),
       );
 }

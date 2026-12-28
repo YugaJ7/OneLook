@@ -17,13 +17,19 @@ class Navbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Obx(() {
         final selected = controller.selectedIndex.value;
-        return Scaffold(
-          // Shows in the rounded corners of the bar.
-          backgroundColor: selected == NavbarController.homeTab
-              ? AppColors.lilacPetals
-              : AppColors.white,
-          body: NavbarData.screens[selected],
-          bottomNavigationBar: _buildBar(context, selected),
+        return PopScope(
+          canPop: selected == NavbarController.homeTab,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) controller.changeIndex(NavbarController.homeTab);
+          },
+          child: Scaffold(
+            // Shows in the rounded corners of the bar.
+            backgroundColor: selected == NavbarController.homeTab
+                ? AppColors.lilacPetals
+                : AppColors.white,
+            body: NavbarData.screens[selected],
+            bottomNavigationBar: _buildBar(context, selected),
+          ),
         );
       });
 

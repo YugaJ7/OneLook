@@ -98,7 +98,7 @@ class AppButton extends StatelessWidget {
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyles.buttontext1.copyWith(color: _foreground),
                   ),

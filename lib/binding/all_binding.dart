@@ -31,6 +31,8 @@ class InitialBinding implements Bindings {
 }
 
 void _openInbox() {
+  // Leaving a running activity would lose its time.
+  if (Get.currentRoute == '/timer') return;
   if (Get.find<TrackerController>().isActive.value) {
     Get.toNamed('/notifications');
   }

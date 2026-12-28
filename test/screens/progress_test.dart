@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:onelook/components/navbar/navbar.dart';
+import 'package:onelook/controllers/home/home.dart';
 import 'package:onelook/controllers/home/navbar_controller.dart';
+import 'package:onelook/controllers/notifications/inbox_controller.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
+import 'package:onelook/controllers/user_controller.dart';
 import 'package:onelook/data/models/health_metric.dart';
 import 'package:onelook/data/models/health_reading.dart';
 import 'package:onelook/data/services/health_source.dart';
@@ -216,5 +220,21 @@ void main() {
     await tester.tap(find.text('Log a reading'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('back on a tab returns to Home', (tester) async {
+    useScreenSize(tester, const Size(400, 900));
+    final navbar = Get.put(NavbarController());
+    Get.put(stores.tracker(clock: () => now)).start();
+    addTearDown(() => Get.find<TrackerController>().stop());
+    Get.put(InboxController());
+    Get.put<UserController>(FakeUserController());
+    Get.put(HomeScreenController());
+    navbar.changeIndex(3);
+    await tester.pumpWidget(GetMaterialApp(home: Navbar()));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(navbar.selectedIndex.value, NavbarController.homeTab);
   });
 }

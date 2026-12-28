@@ -17,9 +17,10 @@ class CloseIconButton extends StatelessWidget {
       );
 }
 
-/// The space above a title, with a [CloseIconButton] in the corner. The button
-/// starts slightly above it, level with the bottom of the status bar.
+/// The space above a title, with a [CloseIconButton] in the corner. Goes
+/// closeHeaderInset below the top of the screen.
 class CloseHeader extends StatelessWidget {
+  /// From the bottom of the status bar to the title.
   final double height;
   final VoidCallback? onClose;
   final Widget? leading;
@@ -27,15 +28,17 @@ class CloseHeader extends StatelessWidget {
   const CloseHeader(
       {super.key, required this.height, this.onClose, this.leading});
 
+  static const _overlap = 8.0;
+
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: height,
+        height: height + _overlap,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            if (leading != null) Positioned(left: 26, top: -3, child: leading!),
+            if (leading != null) Positioned(left: 26, top: 5, child: leading!),
             Positioned(
-                right: 20, top: -8, child: CloseIconButton(onPressed: onClose)),
+                right: 20, top: 0, child: CloseIconButton(onPressed: onClose)),
           ],
         ),
       );

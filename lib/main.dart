@@ -40,6 +40,12 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetMaterialApp(
       theme: ThemeData(fontFamily: TextStyles.fontFamily),
+      // Every screen is light, so the icons of the system are dark.
+      builder: (_, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark
+            .copyWith(statusBarColor: Colors.transparent),
+        child: child!,
+      ),
       debugShowCheckedModeBanner: false,
       initialBinding: InitialBinding(),
       initialRoute: '/',

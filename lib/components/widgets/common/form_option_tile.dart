@@ -18,38 +18,43 @@ class FormOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.lilacPetalsDark,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color:
-                    selected ? AppColors.purplePlum : AppColors.lilacPetalsDark,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: AppColors.lilacPetalsDark,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: selected
+                      ? AppColors.purplePlum
+                      : AppColors.lilacPetalsDark,
+                ),
+              ),
+              child: Center(
+                child: Image.asset(
+                  'assets/icons/$icon.png',
+                  width: 32,
+                  height: 32,
+                  color: selected ? AppColors.deepBlue : AppColors.darkGrey,
+                ),
               ),
             ),
-            child: Center(
-              child: Image.asset(
-                'assets/icons/$icon.png',
-                width: 32,
-                height: 32,
-                color: selected ? AppColors.deepBlue : AppColors.darkGrey,
-              ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: TextStyles.buttontext2.copyWith(
+                  color: selected ? AppColors.deepBlue : AppColors.darkGrey),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: TextStyles.buttontext2.copyWith(
-                color: selected ? AppColors.deepBlue : AppColors.darkGrey),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

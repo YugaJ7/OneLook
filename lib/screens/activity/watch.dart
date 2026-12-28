@@ -25,7 +25,7 @@ class WatchScreen extends StatelessWidget {
               : 'Your Watch is not\nsynchronized!',
           buttonLabel: isLinked ? 'Back to Home' : 'How to fix',
           onPressed: isLinked ? goHome : () => Get.toNamed('/watch_help'),
-          onClose: Get.back,
+          onClose: () => Get.back(closeOverlays: true),
         );
       });
 }
@@ -59,7 +59,7 @@ class WatchHelpScreen extends StatelessWidget {
         backgroundColor: AppColors.white,
         body: Column(
           children: [
-            SizedBox(height: topInset(context)),
+            SizedBox(height: closeHeaderInset(context)),
             const CloseHeader(height: 52),
             Expanded(
               child: ListView(

@@ -11,6 +11,10 @@ double bottomSpace(BuildContext context) =>
 double topInset(BuildContext context) =>
     max(24, MediaQuery.paddingOf(context).top);
 
+/// Space above a scroll view that starts with a CloseHeader, whose button
+/// reaches 8 px above the header.
+double closeHeaderInset(BuildContext context) => topInset(context) - 8;
+
 /// Page titles are large already. Growing them further would break their words
 /// in two on a narrow phone.
 TextScaler titleScaler(BuildContext context) =>

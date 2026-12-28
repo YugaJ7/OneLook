@@ -27,29 +27,32 @@ class AuthPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.white,
         body: AutofillGroup(
-          child: FillScrollView(
-            top: [
-              SizedBox(height: topInset(context) + 36),
-              Center(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                        .headline1,
-                    textScaler: titleScaler(context),
+          child: Padding(
+            padding: EdgeInsets.only(top: topInset(context)),
+            child: FillScrollView(
+              top: [
+                const SizedBox(height: 36),
+                Center(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: TextStyles.withColor(textcolor: AppColors.deepBlue)
+                          .headline1,
+                      textScaler: titleScaler(context),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              ...fields,
-              const SizedBox(height: 32),
-            ],
-            bottom: [
-              ...actions,
-              SizedBox(height: bottomSpace(context) - overlap)
-            ],
+                const SizedBox(height: 20),
+                ...fields,
+                const SizedBox(height: 32),
+              ],
+              bottom: [
+                ...actions,
+                SizedBox(height: bottomSpace(context) - overlap)
+              ],
+            ),
           ),
         ),
       );
