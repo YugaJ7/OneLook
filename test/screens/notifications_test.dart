@@ -109,6 +109,19 @@ void main() {
       expect(reopened.items, hasLength(3));
     });
 
+    testWidgets('lists a dose as soon as its first reminder came',
+        (tester) async {
+      stores.supplements.put(
+          'd',
+          supplement(
+              times: ['9:10 AM', '9:11 AM'],
+              createdAt: now,
+              reminderBefore: true));
+      await open(tester);
+      expect(find.text('Remember to take your daily dose of Vitamin D'),
+          findsOneWidget);
+    });
+
     testWidgets('says so when there is nothing', (tester) async {
       await open(tester);
       expect(find.text("You're all caught up."), findsOneWidget);

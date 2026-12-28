@@ -45,7 +45,8 @@ class ReminderPlanner {
   /// iOS keeps at most 64 pending notifications.
   static const maxOnIos = 50;
 
-  static const _minutesBefore = 10;
+  /// How early the reminder before a scheduled time comes.
+  static const minutesBefore = 10;
   static const _minutesAfter = 30;
   static const _progressTimes = [9 * 60, 15 * 60];
   static const _goalMorning = 10 * 60;
@@ -116,7 +117,7 @@ class ReminderPlanner {
           hasAfter: activity.reminderAfter,
           category: ReminderCategory.fitness,
           title: activity.form,
-          before: 'Starts in $_minutesBefore minutes.',
+          before: 'Starts in $minutesBefore minutes.',
           after: "Don't forget your ${activity.form.toLowerCase()} today.",
         ),
       ..._planWater(day),
@@ -144,7 +145,7 @@ class ReminderPlanner {
   }) =>
       [
         if (minutes != null && hasBefore)
-          _at(day, minutes - _minutesBefore, title, before, category),
+          _at(day, minutes - minutesBefore, title, before, category),
         if (minutes != null && hasAfter)
           _at(day, minutes + _minutesAfter, title, after, category),
       ];
