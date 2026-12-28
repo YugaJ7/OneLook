@@ -1,13 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
 import 'package:onelook/data/models/activity_model.dart';
+import 'package:onelook/data/models/activity_session.dart';
+import 'package:onelook/data/models/goal.dart';
+import 'package:onelook/data/models/health_reading.dart';
 import 'package:onelook/data/models/supplement_model.dart';
-import 'package:onelook/data/repository/activity_repository.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
 import 'package:onelook/data/repository/supplement_repository.dart';
+import 'package:onelook/data/repository/user_collection.dart';
+import 'package:onelook/data/services/health_source.dart';
 
 class FakeAuthRepository extends Fake implements AuthRepository {
   final List<String> resetEmails = [];
@@ -35,40 +42,161 @@ class FakeUserController extends GetxController implements UserController {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class FakeSupplementRepository extends Fake implements SupplementRepository {
-  final Map<String, SupplementModel> supplements = {};
-  final List<(String, int, String, bool)> updates = [];
-  Object? error;
+/// Keeps documents in memory. Each one goes through its map, as in Firestore.
+class MemoryCollection<T> implements UserCollection<T> {
+  MemoryCollection(this.fromMap, this.toMap);
 
-  @override
-  Future<void> addSupplement(String userId, SupplementModel supplement) async {
-    supplements['doc-${supplements.length}'] = supplement;
+  final T Function(String id, Map<String, dynamic> data) fromMap;
+  final Map<String, dynamic> Function(T item) toMap;
+  final Map<String, Map<String, dynamic>> docs = {};
+  final _changes = StreamController<void>.broadcast();
+  Duration delay = Duration.zero;
+  Object? error;
+  Object? loadError;
+
+  List<T> get items =>
+      [for (final MapEntry(:key, :value) in docs.entries) fromMap(key, value)];
+
+  void put(String id, T item) {
+    docs[id] = toMap(item);
+    _changes.add(null);
   }
 
   @override
-  Future<List<Map<String, dynamic>>> getActiveSupplements() async => [
-        for (final entry in supplements.entries)
-          {'docId': entry.key, 'supplement': entry.value}
-      ];
+  Stream<List<T>> watch() async* {
+    if (loadError != null) throw loadError!;
+    yield items;
+    yield* _changes.stream.map((_) => items);
+  }
+
+  @override
+  Future<void> save(String id, T item) async {
+    if (error != null) throw error!;
+    put(id.isEmpty ? 'doc-${docs.length}' : id, item);
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    if (error != null) throw error!;
+    docs.remove(id);
+    _changes.add(null);
+  }
+}
+
+class FakeSupplementRepository extends MemoryCollection<SupplementModel>
+    implements SupplementRepository {
+  FakeSupplementRepository()
+      : super(SupplementModel.fromMap, (item) => item.toMap());
+
+  final List<(String, int, String, bool)> updates = [];
 
   @override
   Future<void> updateTracking(
       String docId, int index, String doseKey, bool newValue) async {
     if (error != null) throw error!;
     updates.add((docId, index, doseKey, newValue));
+    final data = docs[docId]!;
+    final tracking = [
+      for (final day in data['tracking'] as List) Map<String, bool>.from(day)
+    ];
+    tracking[index] = {...tracking[index], doseKey: newValue};
+    docs[docId] = {...data, 'tracking': tracking};
+    _changes.add(null);
   }
-}
-
-class FakeActivityRepository extends Fake implements ActivityRepository {
-  final List<ActivityModel> activities = [];
-  Duration delay = Duration.zero;
 
   @override
-  Future<void> addActivity(String userId, ActivityModel activity) async {
-    activities.add(activity);
-    if (delay > Duration.zero) await Future<void>.delayed(delay);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class FakeHealthSource implements HealthSource {
+  HealthLink state = HealthLink.notLinked;
+  HealthLink stateAfterLink = HealthLink.linked;
+  int? stepCount = 4200;
+  List<HealthReading> measured = const [];
+  int settingsOpened = 0;
+
+  @override
+  Future<HealthLink> check() async => state;
+
+  @override
+  Future<HealthLink> link() async => state = stateAfterLink;
+
+  @override
+  Future<int?> steps(DateTime from, DateTime to) async => stepCount;
+
+  @override
+  Future<List<HealthReading>> readings(DateTime from, DateTime to) async =>
+      measured;
+
+  @override
+  Future<bool> openSettings() async {
+    settingsOpened++;
+    return true;
   }
 }
+
+/// In-memory data behind a [TrackerController].
+class FakeStores {
+  final activities =
+      MemoryCollection<ActivityModel>(ActivityModel.fromMap, (a) => a.toMap());
+  final supplements = FakeSupplementRepository();
+  final goals = MemoryCollection<Goal>(Goal.fromMap, (g) => g.toMap());
+  final sessions = MemoryCollection<ActivitySession>(
+      ActivitySession.fromMap, (s) => s.toMap());
+  final readings =
+      MemoryCollection<HealthReading>(HealthReading.fromMap, (r) => r.toMap());
+  final health = FakeHealthSource();
+
+  TrackerController tracker({DateTime Function()? clock}) => TrackerController(
+        activityStore: activities,
+        supplementStore: supplements,
+        goalStore: goals,
+        sessionStore: sessions,
+        readingStore: readings,
+        health: health,
+        clock: clock,
+      );
+}
+
+ActivityModel activity({
+  String form = 'Walking',
+  String timeOfDay = 'Morning',
+  String customTime = '00:00',
+  String duration = '0h 30m',
+}) =>
+    ActivityModel(
+      form: form,
+      timeOfDay: timeOfDay,
+      customTime: customTime,
+      duration: duration,
+      reminderBefore: false,
+      reminderAfter: false,
+      createdAt: DateTime(2026),
+    );
+
+Goal goal({
+  GoalKind kind = GoalKind.walking,
+  GoalRange range = GoalRange.daily,
+  int target = 10000,
+}) =>
+    Goal(
+      kind: kind,
+      range: range,
+      target: target,
+      reminderBefore: false,
+      reminderAfter: false,
+      createdAt: DateTime(2026),
+    );
+
+ActivitySession session({
+  String form = 'Walking',
+  required DateTime at,
+  Duration elapsed = const Duration(minutes: 10),
+  int calories = 50,
+}) =>
+    ActivitySession(
+        form: form, startedAt: at, elapsed: elapsed, calories: calories);
 
 SupplementModel supplement({
   String name = 'Vitamin D',

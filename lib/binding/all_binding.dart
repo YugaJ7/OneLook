@@ -1,6 +1,4 @@
 import 'package:get/get.dart';
-import 'package:onelook/controllers/home/add_activity.dart';
-import 'package:onelook/controllers/home/add_supplement.dart';
 import 'package:onelook/controllers/auth/forgot_controller.dart';
 import 'package:onelook/controllers/auth/login_controller.dart';
 import 'package:onelook/controllers/auth/onboarding_controller.dart';
@@ -8,14 +6,17 @@ import 'package:onelook/controllers/auth/sign_up_controller.dart';
 import 'package:onelook/controllers/auth/splash_controller.dart';
 import 'package:onelook/controllers/home/home.dart';
 import 'package:onelook/controllers/home/navbar_controller.dart';
+import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
 
 class InitialBinding implements Bindings {
   @override
   void dependencies() {
-    Get.put<UserController>(UserController(), permanent: true);
+    // UserController starts the tracker, which needs the repository.
     Get.put<AuthRepository>(AuthRepository(), permanent: true);
+    Get.put<TrackerController>(TrackerController(), permanent: true);
+    Get.put<UserController>(UserController(), permanent: true);
   }
 }
 
@@ -59,29 +60,10 @@ class ForgotBinding implements Bindings {
   }
 }
 
-// add_supplement_binding.dart
-class AddSupplementBinding implements Bindings {
-  @override
-  void dependencies() {
-    Get.lazyPut(() => AddSupplementController());
-  }
-}
-
-// add_supplement_binding.dart
-class AddActivityBinding implements Bindings {
-  @override
-  void dependencies() {
-    Get.lazyPut(() => AddActivityController());
-  }
-}
-
 class NavbarBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut(() => NavbarController());
     Get.lazyPut(() => HomeScreenController());
-    // Get.lazyPut(() => ActivityController());
-    // Get.lazyPut(() => ProgressController());
-    // Get.lazyPut(() => SettingController());
   }
 }

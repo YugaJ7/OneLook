@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:onelook/controllers/tracker_controller.dart';
 
 class UserController extends GetxController {
   final RxString _userName = ''.obs;
@@ -23,7 +24,9 @@ class UserController extends GetxController {
 
   //Set user data after login/signup
   void setUserData(User? user) {
+    final isSameUser = user?.uid == _currentUser.value?.uid;
     _currentUser.value = user;
+    if (!isSameUser) _followData(user);
     if (user != null) {
       _userName.value = user.displayName ?? '';
       _userEmail.value = user.email ?? '';
@@ -34,11 +37,17 @@ class UserController extends GetxController {
     }
   }
 
+  void _followData(User? user) {
+    final tracker = Get.find<TrackerController>();
+    user == null ? tracker.stop() : tracker.start();
+  }
+
   Future<void> _loadUserName(String uid) async {
     try {
       final docSnapshot = await _firestore.collection('users').doc(uid).get();
       if (docSnapshot.exists && docSnapshot.data() != null) {
-        final profileData = docSnapshot.data()!['profile'] as Map<String, dynamic>?;
+        final profileData =
+            docSnapshot.data()!['profile'] as Map<String, dynamic>?;
         if (profileData != null && profileData.containsKey('name')) {
           _userName.value = profileData['name'].toString();
         }

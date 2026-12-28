@@ -4,8 +4,8 @@ class TodayDoseItem {
   final String form;
   final String meal;
   final int amount;
-  final bool? reminderBefore; 
-  final bool? reminderAfter; 
+  final bool? reminderBefore;
+  final bool? reminderAfter;
   final int doseIndex;
   final String time;
   final bool isChecked;
