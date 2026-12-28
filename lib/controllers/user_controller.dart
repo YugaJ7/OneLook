@@ -37,6 +37,8 @@ class UserController extends GetxController {
     }
   }
 
+  void setName(String name) => _userName.value = name;
+
   void _followData(User? user) {
     final tracker = Get.find<TrackerController>();
     user == null ? tracker.stop() : tracker.start();

@@ -13,7 +13,6 @@ import 'package:onelook/controllers/user_controller.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
 import 'package:onelook/screens/auth/forgot.dart';
 import 'package:onelook/screens/auth/login.dart';
-import 'package:onelook/screens/auth/new_pass.dart';
 import 'package:onelook/screens/auth/onboarding.dart';
 import 'package:onelook/screens/auth/sign_up.dart';
 import 'package:onelook/screens/home/home.dart';

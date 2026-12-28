@@ -37,8 +37,7 @@ final List<GetPage> settingsRoutes = [
   ),
   GetPage(
     name: '/notification_settings/reports',
-    page: () =>
-        const NotificationGroupScreen(group: NotificationGroup.reports),
+    page: () => const NotificationGroupScreen(group: NotificationGroup.reports),
     binding: _notificationBinding(),
   ),
 ];
