@@ -66,7 +66,12 @@ class HomeScreen extends StatelessWidget {
               child: IconButton(
                 tooltip: 'Notifications',
                 onPressed: () => Get.toNamed('/notifications'),
-                icon: SvgPicture.asset('assets/notification.svg'),
+                icon: Obx(() => Badge(
+                      isLabelVisible: controller.inbox.items.isNotEmpty,
+                      backgroundColor: AppColors.purplePlum,
+                      smallSize: 8,
+                      child: SvgPicture.asset('assets/notification.svg'),
+                    )),
               ),
             ),
           ],

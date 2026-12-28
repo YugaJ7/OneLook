@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:get/get.dart';
+import 'package:onelook/controllers/notifications/inbox_controller.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
 import 'package:onelook/data/models/today_dose_item.dart';
@@ -8,6 +9,7 @@ import 'package:onelook/data/utils/dose_schedule.dart';
 
 class HomeScreenController extends GetxController {
   final TrackerController tracker = Get.find();
+  final InboxController inbox = Get.find();
   final UserController userController = Get.find<UserController>();
 
   // Taps show right away: offline, saving takes until the phone reconnects.

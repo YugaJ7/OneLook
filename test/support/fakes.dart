@@ -15,6 +15,7 @@ import 'package:onelook/data/repository/auth_repository.dart';
 import 'package:onelook/data/repository/supplement_repository.dart';
 import 'package:onelook/data/repository/user_collection.dart';
 import 'package:onelook/data/services/health_source.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class FakeAuthRepository extends Fake implements AuthRepository {
   final List<String> resetEmails = [];
@@ -235,4 +236,5 @@ void useScreenSize(WidgetTester tester, Size size) {
 void setUpTestApp() {
   GoogleFonts.config.allowRuntimeFetching = false;
   Get.testMode = true;
+  SharedPreferences.setMockInitialValues({});
 }

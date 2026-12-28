@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:onelook/controllers/home/home.dart';
+import 'package:onelook/controllers/notifications/inbox_controller.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
 
@@ -23,6 +24,7 @@ void main() {
     await tester.pumpWidget(const GetMaterialApp(home: Scaffold()));
     Get.put(stores.tracker()).start();
     addTearDown(() => Get.find<TrackerController>().stop());
+    Get.put(InboxController());
     final controller = Get.put(HomeScreenController());
     await tester.pump();
     return controller;
