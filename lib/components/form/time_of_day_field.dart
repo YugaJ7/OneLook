@@ -30,18 +30,25 @@ class TimeOfDayField extends StatelessWidget {
     required this.onCustomTime,
   });
 
-  Future<void> _pickTime(BuildContext context) => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        builder: (_) => CustomTimeBottomSheet(
-          initialHour: customMinutes ~/ 60,
-          initialMinute: customMinutes % 60,
-          onConfirm: onCustomTime,
-        ),
-      );
+  Future<void> _pickTime(BuildContext context) {
+    // Otherwise the form jumps back to its text field afterwards.
+    FocusManager.instance.primaryFocus?.unfocus();
+    final now = TimeOfDay.now();
+    final minutes =
+        customLabel == null ? now.hour * 60 + now.minute : customMinutes;
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => CustomTimeBottomSheet(
+        initialHour: minutes ~/ 60,
+        initialMinute: minutes % 60,
+        onConfirm: onCustomTime,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Column(

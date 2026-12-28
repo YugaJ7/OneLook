@@ -75,13 +75,20 @@ void main() {
     expect(Get.find<HomeScreenController>().todayDoses.single.name, 'Iron');
   });
 
-  testWidgets('the time sheet stores a readable time', (tester) async {
+  testWidgets('the time sheet starts now and keeps the form in place',
+      (tester) async {
     await open(tester, '/add_supplement');
+    await tester.enterText(find.byType(TextField), 'Iron');
+    final before = TimeOfDay.now();
     await pickCustomTime(tester);
+    final after = TimeOfDay.now();
     final time =
         Get.find<AddSupplementController>().selectedTimeOptions.single.value;
-    expect(tryParseMinutesOfDay(time), 0);
-    expect(find.text('12:00 AM'), findsOneWidget);
+    expect(
+        tryParseMinutesOfDay(time),
+        anyOf(
+            before.hour * 60 + before.minute, after.hour * 60 + after.minute));
+    expect(tester.testTextInput.isVisible, isFalse);
   });
 
   testWidgets('custom duration is validated and can be cancelled',
