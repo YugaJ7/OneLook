@@ -32,20 +32,23 @@ class FormScaffold extends StatelessWidget {
         backgroundColor: AppColors.white,
         body: BlockWhileSaving(
           isSaving: isSaving,
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _buildTop(context),
-                    Padding(
-                      padding:
-                          EdgeInsets.fromLTRB(24, 20, 24, bottomSpace(context)),
-                      child: Column(children: actions),
-                    ),
-                  ],
+          child: Padding(
+            padding: EdgeInsets.only(top: closeHeaderInset(context)),
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildTop(context),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                            24, 20, 24, bottomSpace(context)),
+                        child: Column(children: actions),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -58,7 +61,6 @@ class FormScaffold extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: topInset(context)),
         if (showClose)
           CloseHeader(
             height: stepLabel == null ? 52 : 36,
@@ -69,7 +71,7 @@ class FormScaffold extends StatelessWidget {
                         .headline3),
           )
         else
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Semantics(

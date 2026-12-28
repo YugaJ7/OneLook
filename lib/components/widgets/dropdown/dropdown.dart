@@ -51,14 +51,15 @@ class _CustomDropdownState extends State<CustomDropdown> {
                     children: [
                       Expanded(
                         child: Text(widget.selected.value,
-                            style: TextStyles.withColor(textcolor: AppColors.deepBlue).bodytext2),
+                            style: TextStyles.withColor(
+                                    textcolor: AppColors.deepBlue)
+                                .bodytext2),
                       ),
                       const AppIcon('arrow_down', size: 18),
                     ],
                   ),
                 ),
               ),
-
             if (expanded.value)
               ...widget.options.asMap().entries.map((entry) {
                 final index = entry.key;
@@ -82,12 +83,14 @@ class _CustomDropdownState extends State<CustomDropdown> {
                         }
                       },
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 4),
                               decoration: isSelected
                                   ? BoxDecoration(
                                       color: AppColors.violetLight,
@@ -96,18 +99,26 @@ class _CustomDropdownState extends State<CustomDropdown> {
                                   : null,
                               child: Text(
                                 option,
-                                style: TextStyles.withColor(textcolor: AppColors.deepBlue).bodytext2,
+                                style: TextStyles.withColor(
+                                        textcolor: AppColors.deepBlue)
+                                    .bodytext2,
                               ),
                             ),
                             if (index == 0)
-                              Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  color: AppColors.violetLight,
-                                  shape: BoxShape.circle,
+                              InkResponse(
+                                onTap: toggleDropdown,
+                                child: Tooltip(
+                                  message: 'Close',
+                                  child: Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: const BoxDecoration(
+                                      color: AppColors.violetLight,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(Icons.keyboard_arrow_up,
+                                        color: AppColors.deepBlue, size: 24),
+                                  ),
                                 ),
-                                child: Icon(Icons.keyboard_arrow_up,
-                                    color: AppColors.deepBlue, size: 24),
                               ),
                           ],
                         ),

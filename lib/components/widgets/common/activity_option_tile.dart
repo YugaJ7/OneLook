@@ -19,43 +19,48 @@ class ActivityOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 66,
-            height: 66,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.lilacPetalsDark,
-              border: Border.all(
-                width: 4,
-                color: selected ? AppColors.violet : AppColors.lilacPetalsDark,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 66,
+              height: 66,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.lilacPetalsDark,
+                border: Border.all(
+                  width: 4,
+                  color:
+                      selected ? AppColors.violet : AppColors.lilacPetalsDark,
+                ),
+              ),
+              child: Center(
+                child: Image.asset(
+                  'assets/icons/$icon.png',
+                  width: 40,
+                  height: 40,
+                  color: selected ? AppColors.deepBlue : AppColors.violet,
+                ),
               ),
             ),
-            child: Center(
-              child: Image.asset(
-                'assets/icons/$icon.png',
-                width: 40,
-                height: 40,
-                color: selected ? AppColors.deepBlue : AppColors.violet,
+            const SizedBox(height: 8),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                textScaler: labelScaler(context),
+                style: TextStyles.withColor(
+                  textcolor: selected ? AppColors.deepBlue : AppColors.darkGrey,
+                ).bodytext3Bold,
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              textScaler: labelScaler(context),
-              style: TextStyles.withColor(
-                textcolor: selected ? AppColors.deepBlue : AppColors.darkGrey,
-              ).bodytext3Bold,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -71,7 +71,6 @@ class AddSupplementController extends GetxController with SaveMixin {
   final mealOptions = [
     "Before meal",
     "After meal",
-    "With meal",
     "During meal",
     "No meal",
   ];
@@ -100,7 +99,9 @@ class AddSupplementController extends GetxController with SaveMixin {
     selectedDosageAmount.value = supplement.dosageAmount;
     selectedFrequency.value = supplement.frequency;
     selectedDuration.value = _daysLabel(supplement.duration);
-    selectedMealOption.value = supplement.meal;
+    // An older name of the same choice.
+    selectedMealOption.value =
+        supplement.meal == 'With meal' ? 'During meal' : supplement.meal;
     isReminderBeforeTimeChecked.value = supplement.reminderBefore;
     isReminderAfterTimeChecked.value = supplement.reminderAfter;
     selectedTimeOptions.value = [for (final t in supplement.timeOfDay) t.obs];

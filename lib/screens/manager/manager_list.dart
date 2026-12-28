@@ -1,9 +1,11 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:onelook/components/design/design.dart';
 import 'package:onelook/components/style/text.dart';
 import 'package:onelook/constants/app_color.dart';
+import 'package:onelook/controllers/tracker_controller.dart';
 
 /// Layout of the Activities, Supplements and Goals lists.
 class ManagerList extends StatelessWidget {
@@ -76,9 +78,10 @@ class ManagerList extends StatelessWidget {
           Text(heading, style: styles.headline3),
           const SizedBox(height: 20),
           if (tiles.isEmpty)
-            Text(emptyText,
+            Obx(() => Text(
+                Get.find<TrackerController>().emptyMessage(emptyText),
                 style: TextStyles.withColor(textcolor: AppColors.darkGrey)
-                    .bodytext2),
+                    .bodytext2)),
           for (final tile in tiles)
             Padding(padding: const EdgeInsets.only(bottom: 12), child: tile),
         ],

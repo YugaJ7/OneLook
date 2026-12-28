@@ -136,6 +136,21 @@ void main() {
       expect(service.permissionRequests, 1);
     });
 
+    testWidgets('announce a reached goal once', (tester) async {
+      stores.goals.put('g', goal(kind: GoalKind.exercise, target: 10));
+      stores.sessions.put('s', session(at: DateTime.now()));
+      await open(tester);
+      expect(service.shown, hasLength(1));
+
+      // The progress is gone for a moment, then back.
+      stores.sessions.docs.clear();
+      stores.activities.put('a', activity());
+      await run(tester);
+      stores.sessions.put('s', session(at: DateTime.now()));
+      await run(tester);
+      expect(service.shown, hasLength(1));
+    });
+
     testWidgets('are cleared at once when the user logs out', (tester) async {
       stores.goals.put('g', goal(kind: GoalKind.exercise, target: 10));
       stores.sessions.put('s', session(at: DateTime.now()));

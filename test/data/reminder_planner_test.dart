@@ -119,4 +119,20 @@ void main() {
     expect(reminders, hasLength(ReminderPlanner.maxReminders));
     expect(reminders.first.at, DateTime(2026, 7, 28, 9, 50));
   });
+
+  test('a reached goal is quiet until its next period', () {
+    final daily =
+        Goal.fromMap('g', {...goal().toMap(), 'reminderBefore': true});
+    final times = ReminderPlanner(
+      activities: const [],
+      supplements: const [],
+      sessions: const [],
+      openGoals: const [],
+      reachedGoals: [daily],
+      settings: _none.copyWith(dailyGoalProgress: true),
+      now: now,
+    ).plan().map((r) => r.at);
+    expect(times.first, DateTime(2026, 7, 29, 10));
+    expect(times, hasLength(6));
+  });
 }

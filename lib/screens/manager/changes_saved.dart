@@ -12,7 +12,7 @@ class ChangesSavedScreen extends StatelessWidget {
         title: 'Changes added\nsuccessfully',
         buttonLabel: 'Back to Home',
         onPressed: () => goToTab(NavbarController.homeTab),
-        onClose: Get.back,
+        onClose: () => Get.back(closeOverlays: true),
       );
 }
 

@@ -17,6 +17,9 @@ class ReminderPlanner {
 
   /// Goals that aren't reached yet.
   final List<Goal> openGoals;
+
+  /// Goals reached in their current period. They open again in the next one.
+  final List<Goal> reachedGoals;
   final NotificationSettings settings;
   final DateTime now;
 
@@ -25,6 +28,7 @@ class ReminderPlanner {
     required this.supplements,
     required this.sessions,
     required this.openGoals,
+    this.reachedGoals = const [],
     required this.settings,
     required this.now,
   });
@@ -108,8 +112,13 @@ class ReminderPlanner {
       ];
 
   Iterable<PlannedReminder> _planProgress(DateTime day, int taskCount) {
-    final morning = openGoals.where((g) => g.reminderBefore);
-    final evening = openGoals.where((g) => g.reminderAfter);
+    final goals = [
+      ...openGoals,
+      ...reachedGoals
+          .where((g) => g.range.startOf(day).isAfter(g.range.startOf(now))),
+    ];
+    final morning = goals.where((g) => g.reminderBefore);
+    final evening = goals.where((g) => g.reminderAfter);
     String names(Iterable<Goal> goals) => goals.map((g) => g.title).join(', ');
     return [
       if (settings.generalProgress && taskCount > 0)

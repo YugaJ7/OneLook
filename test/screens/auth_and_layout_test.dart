@@ -145,7 +145,9 @@ void main() {
       await tester.pumpWidget(GetMaterialApp(home: screens['sign up']!()));
       await tester.pump();
       expect(tester.takeException(), isNull);
-      expect(tester.getSize(find.byType(SingleChildScrollView)).height, 340);
+      // Between the status bar and the keyboard.
+      expect(tester.getRect(find.byType(SingleChildScrollView)),
+          const Rect.fromLTRB(0, 24, 360, 340));
     });
   });
 

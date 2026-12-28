@@ -81,10 +81,12 @@ class ActivityScreen extends StatelessWidget {
       );
 
   Widget _buildSummary() {
-    final activities = Get.find<TrackerController>().todayActivities;
+    final tracker = Get.find<TrackerController>();
+    final activities = tracker.todayActivities;
     if (activities.isEmpty) {
       return Text(
-          'Nothing planned yet. Start an activity, or plan one in the Activity manager.',
+          tracker.emptyMessage(
+              'Nothing planned yet. Start an activity, or plan one in the Activity manager.'),
           style: TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext2);
     }
     return Column(children: [

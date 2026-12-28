@@ -35,6 +35,7 @@ class _CustomDurationDialogState extends State<CustomDurationDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       title: const Text("Enter Custom Duration (days)"),
       content: TextField(
         controller: _controller,

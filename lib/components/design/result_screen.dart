@@ -32,12 +32,13 @@ class ResultScreen extends StatelessWidget {
         backgroundColor: AppColors.white,
         body: Column(
           children: [
+            SizedBox(height: closeHeaderInset(context)),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) => SingleChildScrollView(
                   child: _buildContent(
                       context,
-                      (constraints.maxHeight * .44)
+                      (constraints.maxHeight * .45)
                           .clamp(160.0, _illustrationSize)),
                 ),
               ),
@@ -55,9 +56,8 @@ class ResultScreen extends StatelessWidget {
     final space = details == null ? 66.0 : 36.0;
     return Column(
       children: [
-        SizedBox(height: topInset(context)),
         if (onClose == null)
-          SizedBox(height: space)
+          SizedBox(height: space + 8)
         else
           CloseHeader(height: space, onClose: onClose),
         ExcludeSemantics(

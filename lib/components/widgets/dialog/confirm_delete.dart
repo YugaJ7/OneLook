@@ -7,6 +7,7 @@ Future<bool> confirmDelete(BuildContext context, String name) async {
   final isConfirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
+      scrollable: true,
       backgroundColor: AppColors.white,
       title: Text('Delete $name?',
           style: TextStyles.withColor(textcolor: AppColors.deepBlue).headline2),
@@ -19,8 +20,7 @@ Future<bool> confirmDelete(BuildContext context, String name) async {
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, true),
-          child:
-              const Text('Delete', style: TextStyle(color: AppColors.alert)),
+          child: const Text('Delete', style: TextStyle(color: AppColors.alert)),
         ),
       ],
     ),
