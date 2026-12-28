@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:get/get.dart';
 import 'package:onelook/controllers/settings/notification_settings_controller.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
@@ -25,6 +27,13 @@ class ReminderController extends GetxController {
   Timer? _pending;
   Worker? _worker;
   bool _hasAsked = false;
+  AppLifecycleListener? _lifecycle;
+
+  /// What the phone has now, to leave it alone when nothing changed.
+  List<PlannedReminder>? _scheduled;
+
+  /// Whether reminders come at the minute. Otherwise Android may delay them.
+  final isOnTime = true.obs;
 
   // Runs never overlap: the last one must win.
   Future<void> _lastRun = Future.value();
@@ -39,14 +48,19 @@ class ReminderController extends GetxController {
       _tracker.goals,
       _tracker.steps,
       _tracker.isActive,
+      _tracker.hydrationPlans,
+      _tracker.waterIntakes,
       _settings.settings,
     ], (_) => _planSoon());
+    // The permissions may have changed, and new days came within reach.
+    _lifecycle = AppLifecycleListener(onResume: _planSoon);
   }
 
   @override
   void onClose() {
     _pending?.cancel();
     _worker?.dispose();
+    _lifecycle?.dispose();
     super.onClose();
   }
 
@@ -57,6 +71,7 @@ class ReminderController extends GetxController {
   }
 
   Future<void> _clear() async {
+    _scheduled = null;
     try {
       await _service.cancelAll();
       final preferences = await SharedPreferences.getInstance();
@@ -74,18 +89,39 @@ class ReminderController extends GetxController {
 
   Future<void> _update() async {
     try {
-      if (!_tracker.isActive.value) return await _service.schedule(const []);
+      if (!_tracker.isActive.value) return await _schedule(const []);
       // Planning with half of the data would drop reminders.
       if (_tracker.isLoading || _tracker.loadError.value) return;
       if (_settings.settings.value.isEnabled && !_hasAsked) {
         _hasAsked = true;
         await _service.requestPermission();
       }
-      await _service.schedule(_plan());
+      final isOnTimeNow = await _service.canBeOnTime();
+      // Android drops exact alarms when their permission is withdrawn.
+      if (isOnTimeNow != isOnTime.value) _scheduled = null;
+      isOnTime.value = isOnTimeNow;
+      await _schedule(_plan());
       await _announceGoals();
     } catch (e) {
       log('Planning reminders failed: $e');
     }
+  }
+
+  Future<void> _schedule(List<PlannedReminder> reminders) async {
+    if (listEquals(reminders, _scheduled)) return;
+    _scheduled = null;
+    await _service.schedule(reminders);
+    _scheduled = reminders;
+  }
+
+  /// Asks to deliver reminders at the minute. Android opens its settings.
+  Future<void> requestOnTime() async {
+    try {
+      await _service.requestOnTime();
+    } catch (e) {
+      log('Asking for exact reminders failed: $e');
+    }
+    _planSoon();
   }
 
   List<GoalProgress> get _goals => _tracker.goalProgressList;
@@ -102,8 +138,13 @@ class ReminderController extends GetxController {
           for (final progress in _goals)
             if (progress.isDone) progress.goal
         ],
+        hydration: _tracker.hydrationPlan,
+        waterTodayMl: _tracker.waterTodayMl,
         settings: _settings.settings.value,
         now: DateTime.now(),
+        maxReminders: defaultTargetPlatform == TargetPlatform.iOS
+            ? ReminderPlanner.maxOnIos
+            : 200,
       ).plan();
 
   /// Tells about each goal once per period.

@@ -1,6 +1,7 @@
 import 'package:onelook/data/models/activity_model.dart';
 import 'package:onelook/data/models/activity_session.dart';
 import 'package:onelook/data/models/goal.dart';
+import 'package:onelook/data/models/hydration_plan.dart';
 
 bool isSameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
@@ -28,11 +29,11 @@ class ActivityProgress {
   }
 }
 
-/// Shares the time spent on [day] among the planned activities, in order of
-/// their start, so two walks a day aren't both completed by one session.
+/// Shares the time spent on [day] among the activities planned for it, in order
+/// of their start, so two walks a day aren't both completed by one session.
 List<ActivityProgress> activityProgress(List<ActivityModel> activities,
     List<ActivitySession> sessions, DateTime day) {
-  final sorted = [...activities]
+  final sorted = activities.where((a) => a.isPlannedOn(day)).toList()
     ..sort((a, b) => a.startMinutes.compareTo(b.startMinutes));
   final result = <ActivityProgress>[];
   for (final form in {for (final a in sorted) a.form}) {
@@ -77,6 +78,25 @@ GoalProgress goalProgress(Goal goal, List<ActivitySession> sessions,
       ? inPeriod.fold(0, (sum, s) => sum + s.calories)
       : inPeriod.fold(Duration.zero, (sum, s) => sum + s.elapsed).inMinutes;
   return GoalProgress(goal, current);
+}
+
+/// How much of today's water was drunk.
+class HydrationProgress {
+  final HydrationPlan plan;
+  final int currentMl;
+
+  const HydrationProgress(this.plan, this.currentMl);
+
+  double get value => (currentMl / plan.targetMl).clamp(0, 1).toDouble();
+  bool get isDone => currentMl >= plan.targetMl;
+  int get remainingMl => isDone ? 0 : plan.targetMl - currentMl;
+
+  /// Whether a reminder that was due before [now] still isn't caught up with.
+  bool isBehind(DateTime now) {
+    final minutes = now.hour * 60 + now.minute;
+    final due = plan.reminderMinutes.where((m) => m <= minutes).length;
+    return due > 1 && currentMl < plan.expectedAfter(due - 2);
+  }
 }
 
 /// "2h 12min", "45min" or "30s".

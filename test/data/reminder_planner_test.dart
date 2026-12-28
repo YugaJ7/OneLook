@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onelook/data/models/activity_model.dart';
 import 'package:onelook/data/models/activity_session.dart';
 import 'package:onelook/data/models/goal.dart';
+import 'package:onelook/data/models/hydration_plan.dart';
 import 'package:onelook/data/models/notification_settings.dart';
 import 'package:onelook/data/models/planned_reminder.dart';
 import 'package:onelook/data/models/supplement_model.dart';
@@ -28,6 +29,7 @@ void main() {
     List<Goal> goals = const [],
     NotificationSettings settings = _none,
     DateTime? at,
+    int maxReminders = 50,
   }) =>
       ReminderPlanner(
         activities: activities,
@@ -36,6 +38,8 @@ void main() {
         openGoals: goals,
         settings: settings,
         now: at ?? now,
+        daysAhead: 7,
+        maxReminders: maxReminders,
       ).plan();
 
   ActivityModel withReminders({String time = '08:00'}) => ActivityModel(
@@ -116,7 +120,7 @@ void main() {
       for (int hour = 10; hour < 20; hour++) withReminders(time: '$hour:00')
     ];
     final reminders = plan(activities: many);
-    expect(reminders, hasLength(ReminderPlanner.maxReminders));
+    expect(reminders, hasLength(50));
     expect(reminders.first.at, DateTime(2026, 7, 28, 9, 50));
   });
 
@@ -131,8 +135,76 @@ void main() {
       reachedGoals: [daily],
       settings: _none.copyWith(dailyGoalProgress: true),
       now: now,
+      daysAhead: 7,
     ).plan().map((r) => r.at);
     expect(times.first, DateTime(2026, 7, 29, 10));
     expect(times, hasLength(6));
+  });
+
+  group('certain days', () {
+    // 28 July 2026 is a Tuesday.
+    test('an activity is only mentioned on its days', () {
+      final yoga = activity(form: 'Yoga', days: [1, 4]);
+      final reminders = plan(
+          activities: [yoga],
+          settings: _none.copyWith(unfinishedActivity: true));
+      expect(reminders.map((r) => r.at.weekday), [4, 1]);
+      expect(reminders.first.category, ReminderCategory.fitness);
+    });
+
+    test('so is a dose', () {
+      final base = supplement(
+          frequency: SupplementModel.customDays,
+          weekdays: [3, 5],
+          createdAt: now);
+      final wanted = SupplementModel.fromMap(
+          's', {...base.toMap(), 'reminderBefore': true, 'isMedication': true});
+      final reminders = plan(supplements: [wanted]);
+      expect(reminders.map((r) => r.at),
+          [DateTime(2026, 7, 29, 7, 50), DateTime(2026, 7, 31, 7, 50)]);
+      expect(reminders.first.category, ReminderCategory.medication);
+      expect(reminders.first.body, 'Time for your medication at 8:00 AM.');
+    });
+  });
+
+  group('hydration', () {
+    // Reminders at 8, 12, 16 and 20 o'clock, 500 ml each.
+    List<PlannedReminder> water(HydrationPlan plan, int drunk,
+            {DateTime? at}) =>
+        ReminderPlanner(
+          activities: const [],
+          supplements: const [],
+          sessions: const [],
+          openGoals: const [],
+          hydration: plan,
+          waterTodayMl: drunk,
+          settings: _none,
+          now: at ?? now,
+          daysAhead: 2,
+        ).plan();
+    const usual = HydrationPlan(intervalMinutes: 240);
+    Iterable<int> hours(List<PlannedReminder> reminders, int day) =>
+        reminders.where((r) => r.at.day == day).map((r) => r.at.hour);
+
+    test('reminds through the day', () {
+      final reminders = water(usual, 0);
+      expect(hours(reminders, 28), [8, 12, 16, 20]);
+      expect(hours(reminders, 29), [8, 12, 16, 20]);
+      expect(reminders.first.category, ReminderCategory.hydration);
+    });
+
+    test('skips what the user is ahead of, today only', () {
+      final reminders = water(usual, 1000);
+      expect(hours(reminders, 28), [16, 20]);
+      expect(hours(reminders, 29), [8, 12, 16, 20]);
+      expect(reminders.first.body, startsWith('1000 of 2000 ml so far.'));
+      expect(hours(water(usual, 2000), 28), isEmpty);
+    });
+
+    test('keeps to its days, and can be turned off', () {
+      const wednesdays = HydrationPlan(intervalMinutes: 240, days: [3]);
+      expect(water(wednesdays, 0).every((r) => r.at.day == 29), isTrue);
+      expect(water(const HydrationPlan(hasReminders: false), 0), isEmpty);
+    });
   });
 }

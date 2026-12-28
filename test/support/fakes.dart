@@ -9,11 +9,14 @@ import 'package:onelook/data/models/activity_model.dart';
 import 'package:onelook/data/models/activity_session.dart';
 import 'package:onelook/data/models/goal.dart';
 import 'package:onelook/data/models/health_reading.dart';
+import 'package:onelook/data/models/hydration_plan.dart';
 import 'package:onelook/data/models/supplement_model.dart';
+import 'package:onelook/data/models/water_intake.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
 import 'package:onelook/data/repository/supplement_repository.dart';
 import 'package:onelook/data/repository/user_collection.dart';
 import 'package:onelook/data/services/health_source.dart';
+import 'package:onelook/data/utils/weekdays.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FakeAuthRepository extends Fake implements AuthRepository {
@@ -172,6 +175,10 @@ class FakeStores {
       ActivitySession.fromMap, (s) => s.toMap());
   final readings =
       MemoryCollection<HealthReading>(HealthReading.fromMap, (r) => r.toMap());
+  final hydration =
+      MemoryCollection<HydrationPlan>(HydrationPlan.fromMap, (p) => p.toMap());
+  final water =
+      MemoryCollection<WaterIntake>(WaterIntake.fromMap, (w) => w.toMap());
   final health = FakeHealthSource();
 
   TrackerController tracker({DateTime Function()? clock}) => TrackerController(
@@ -180,6 +187,8 @@ class FakeStores {
         goalStore: goals,
         sessionStore: sessions,
         readingStore: readings,
+        hydrationStore: hydration,
+        waterStore: water,
         health: health,
         clock: clock,
       );
@@ -190,12 +199,14 @@ ActivityModel activity({
   String timeOfDay = 'Morning',
   String customTime = '00:00',
   String duration = '0h 30m',
+  List<int> days = allWeekdays,
 }) =>
     ActivityModel(
       form: form,
       timeOfDay: timeOfDay,
       customTime: customTime,
       duration: duration,
+      days: days,
       reminderBefore: false,
       reminderAfter: false,
       createdAt: DateTime(2026),
@@ -227,6 +238,7 @@ ActivitySession session({
 SupplementModel supplement({
   String name = 'Vitamin D',
   String frequency = 'Everyday',
+  List<int> weekdays = allWeekdays,
   int days = 7,
   List<String> times = const ['8:00 AM'],
   DateTime? createdAt,
@@ -238,6 +250,7 @@ SupplementModel supplement({
     dosageAmount: 1,
     dosageTimes: times.length,
     frequency: frequency,
+    days: weekdays,
     duration: days,
     meal: 'With meal',
     timeOfDay: times,

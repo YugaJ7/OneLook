@@ -3,7 +3,7 @@ import 'package:onelook/data/models/today_dose_item.dart';
 import 'package:onelook/data/utils/progress.dart';
 import 'package:onelook/data/utils/time_parser.dart';
 
-enum InboxKind { goal, dose, report, activity }
+enum InboxKind { goal, dose, water, report, activity }
 
 class InboxItem {
   /// Changes with the day or week, so tomorrow's reminder is a new one.
@@ -19,6 +19,7 @@ List<InboxItem> buildInbox({
   required List<GoalProgress> goals,
   required List<TodayDoseItem> doses,
   required List<ActivityProgress> activities,
+  HydrationProgress? hydration,
   required bool hasLastWeekData,
   required DateTime now,
 }) {
@@ -40,6 +41,12 @@ List<InboxItem> buildInbox({
           kind: InboxKind.dose,
           text: 'Remember to take your daily dose of ${dose.name}',
         ),
+    if (hydration != null && hydration.isBehind(now))
+      InboxItem(
+        id: 'water:${day(now)}',
+        kind: InboxKind.water,
+        text: 'Drink some water. ${hydration.remainingMl} ml left for today',
+      ),
     if (hasLastWeekData)
       InboxItem(
         id: 'week:${day(week)}',

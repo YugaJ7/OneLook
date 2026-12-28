@@ -12,6 +12,12 @@ abstract interface class NotificationService {
   /// Asks for permission if the user hasn't decided yet.
   Future<bool> requestPermission();
 
+  /// Whether reminders can come at the minute, not just around it.
+  Future<bool> canBeOnTime();
+
+  /// Lets the user allow that, in the phone's settings.
+  Future<void> requestOnTime();
+
   /// Replaces everything that was scheduled before.
   Future<void> schedule(List<PlannedReminder> reminders);
 
@@ -28,16 +34,41 @@ class DeviceNotificationService implements NotificationService {
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<void>? _ready;
 
-  static const _details = NotificationDetails(
-    android: AndroidNotificationDetails(
-      'reminders',
-      'Reminders',
-      channelDescription: 'Your activities, supplements, goals and reports',
-      importance: Importance.high,
-      priority: Priority.high,
-    ),
-    iOS: DarwinNotificationDetails(),
-  );
+  static NotificationDetails _detailsOf(ReminderCategory category) {
+    final (id, name, description) = switch (category) {
+      ReminderCategory.medication => (
+          'medication',
+          'Supplements and medication',
+          'When a dose is due or was missed'
+        ),
+      ReminderCategory.hydration => (
+          'hydration',
+          'Hydration',
+          'When it is time to drink'
+        ),
+      ReminderCategory.fitness => (
+          'fitness',
+          'Activities',
+          'When an activity is planned or unfinished'
+        ),
+      ReminderCategory.general => (
+          'reminders',
+          'Goals and reports',
+          'Your tasks, goals and reports'
+        ),
+    };
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        id,
+        name,
+        channelDescription: description,
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.reminder,
+      ),
+      iOS: DarwinNotificationDetails(threadIdentifier: id),
+    );
+  }
 
   // Scheduled reminders count up from 0.
   static const _immediateId = 100000;
@@ -76,10 +107,7 @@ class DeviceNotificationService implements NotificationService {
     if (!_isSupported) return false;
     await _initialize();
     final isGranted = defaultTargetPlatform == TargetPlatform.android
-        ? await _plugin
-            .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>()
-            ?.requestNotificationsPermission()
+        ? await _android?.requestNotificationsPermission()
         : await _plugin
             .resolvePlatformSpecificImplementation<
                 IOSFlutterLocalNotificationsPlugin>()
@@ -87,20 +115,41 @@ class DeviceNotificationService implements NotificationService {
     return isGranted ?? false;
   }
 
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+
+  @override
+  Future<bool> canBeOnTime() async {
+    if (!_isSupported) return false;
+    if (defaultTargetPlatform != TargetPlatform.android) return true;
+    await _initialize();
+    return await _android?.canScheduleExactNotifications() ?? false;
+  }
+
+  @override
+  Future<void> requestOnTime() async {
+    if (!_isSupported) return;
+    await _initialize();
+    await _android?.requestExactAlarmsPermission();
+  }
+
   @override
   Future<void> schedule(List<PlannedReminder> reminders) async {
     if (!_isSupported) return;
     await _initialize();
     await _plugin.cancelAllPendingNotifications();
+    final mode = await canBeOnTime()
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
     for (final (id, reminder) in reminders.indexed) {
       await _plugin.zonedSchedule(
         id: id,
         title: reminder.title,
         body: reminder.body,
         scheduledDate: tz.TZDateTime.from(reminder.at, tz.local),
-        notificationDetails: _details,
-        // Exact alarms need a permission that reminders don't justify.
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        notificationDetails: _detailsOf(reminder.category),
+        androidScheduleMode: mode,
       );
     }
   }
@@ -120,7 +169,7 @@ class DeviceNotificationService implements NotificationService {
       id: _immediateId + DateTime.now().millisecondsSinceEpoch % 100000,
       title: title,
       body: body,
-      notificationDetails: _details,
+      notificationDetails: _detailsOf(ReminderCategory.general),
     );
   }
 }

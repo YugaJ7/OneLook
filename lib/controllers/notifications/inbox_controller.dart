@@ -41,6 +41,7 @@ class InboxController extends GetxController {
         goals: _tracker.goalProgressList,
         doses: _tracker.todayDoses,
         activities: _tracker.todayActivities,
+        hydration: _tracker.hydration,
         hasLastWeekData: _hasLastWeekData,
         now: _tracker.now.value,
       ).where((item) => !_dismissed.contains(item.id)).toList();

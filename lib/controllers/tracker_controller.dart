@@ -8,8 +8,10 @@ import 'package:onelook/data/models/activity_session.dart';
 import 'package:onelook/data/models/goal.dart';
 import 'package:onelook/data/models/health_metric.dart';
 import 'package:onelook/data/models/health_reading.dart';
+import 'package:onelook/data/models/hydration_plan.dart';
 import 'package:onelook/data/models/supplement_model.dart';
 import 'package:onelook/data/models/today_dose_item.dart';
+import 'package:onelook/data/models/water_intake.dart';
 import 'package:onelook/data/repository/collections.dart';
 import 'package:onelook/data/repository/supplement_repository.dart';
 import 'package:onelook/data/repository/user_collection.dart';
@@ -26,6 +28,8 @@ class TrackerController extends GetxController {
     UserCollection<Goal>? goalStore,
     UserCollection<ActivitySession>? sessionStore,
     UserCollection<HealthReading>? readingStore,
+    UserCollection<HydrationPlan>? hydrationStore,
+    UserCollection<WaterIntake>? waterStore,
     HealthSource? health,
     DateTime Function()? clock,
   })  : activityStore = activityStore ?? activityCollection(),
@@ -33,6 +37,8 @@ class TrackerController extends GetxController {
         goalStore = goalStore ?? goalCollection(),
         sessionStore = sessionStore ?? sessionCollection(),
         readingStore = readingStore ?? readingCollection(),
+        hydrationStore = hydrationStore ?? hydrationCollection(),
+        waterStore = waterStore ?? waterCollection(),
         health = health ?? DeviceHealthSource(),
         _clock = clock ?? DateTime.now;
 
@@ -41,6 +47,8 @@ class TrackerController extends GetxController {
   final UserCollection<Goal> goalStore;
   final UserCollection<ActivitySession> sessionStore;
   final UserCollection<HealthReading> readingStore;
+  final UserCollection<HydrationPlan> hydrationStore;
+  final UserCollection<WaterIntake> waterStore;
   final HealthSource health;
   final DateTime Function() _clock;
 
@@ -48,6 +56,10 @@ class TrackerController extends GetxController {
   final supplements = <SupplementModel>[].obs;
   final goals = <Goal>[].obs;
   final sessions = <ActivitySession>[].obs;
+
+  /// Empty until the user sets up hydration, then one plan.
+  final hydrationPlans = <HydrationPlan>[].obs;
+  final waterIntakes = <WaterIntake>[].obs;
 
   /// Typed in by the user.
   final loggedReadings = <HealthReading>[].obs;
@@ -64,7 +76,8 @@ class TrackerController extends GetxController {
 
   final _loaded = <String>{}.obs;
   final loadError = false.obs;
-  bool get isLoading => _loaded.length < 5 && !loadError.value;
+  static const _collectionCount = 7;
+  bool get isLoading => _loaded.length < _collectionCount && !loadError.value;
 
   /// What an empty list says: [text], unless the data isn't there (yet).
   String emptyMessage(String text) {
@@ -90,6 +103,8 @@ class TrackerController extends GetxController {
     _follow('goals', goalStore, goals);
     _follow('sessions', sessionStore, sessions);
     _follow('readings', readingStore, loggedReadings);
+    _follow('hydration', hydrationStore, hydrationPlans);
+    _follow('water', waterStore, waterIntakes);
     _ticker = Timer.periodic(const Duration(minutes: 1), (_) => _tick());
     _lifecycle = AppLifecycleListener(onResume: refreshAll);
     now.value = _clock();
@@ -113,6 +128,8 @@ class TrackerController extends GetxController {
       sessions,
       loggedReadings,
       measuredReadings,
+      hydrationPlans,
+      waterIntakes,
     ]) {
       list.clear();
     }
@@ -199,6 +216,23 @@ class TrackerController extends GetxController {
         for (final goal in goals)
           goalProgress(goal, sessions, steps, now.value),
       ];
+
+  HydrationPlan? get hydrationPlan => hydrationPlans.firstOrNull;
+
+  /// Newest first.
+  List<WaterIntake> get todayWater => [
+        for (final intake in waterIntakes)
+          if (isSameDay(intake.takenAt, now.value)) intake,
+      ]..sort((a, b) => b.takenAt.compareTo(a.takenAt));
+
+  int get waterTodayMl =>
+      todayWater.fold(0, (sum, intake) => sum + intake.amountMl);
+
+  /// Null until the user sets up hydration.
+  HydrationProgress? get hydration {
+    final plan = hydrationPlan;
+    return plan == null ? null : HydrationProgress(plan, waterTodayMl);
+  }
 
   List<HealthReading> get readings => [...loggedReadings, ...measuredReadings];
 
