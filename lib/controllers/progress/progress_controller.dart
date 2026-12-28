@@ -14,15 +14,42 @@ import 'package:url_launcher/url_launcher.dart';
 class ProgressController extends GetxController {
   final TrackerController _tracker = Get.find();
 
-  late final Rx<DateTime> weekStart =
-      GoalRange.weekly.startOf(_tracker.now.value).obs;
+  late final Rx<DateTime> weekStart = _currentWeek.obs;
+
+  /// The current week when [weekStart] was last checked against it.
+  late DateTime _knownWeek = _currentWeek;
+  Worker? _worker;
+
+  DateTime get _currentWeek => GoalRange.weekly.startOf(_tracker.now.value);
+
+  @override
+  void onInit() {
+    super.onInit();
+    _knownWeek = _currentWeek;
+    _worker = ever(_tracker.now, (_) => _followWeek());
+  }
+
+  @override
+  void onClose() {
+    _worker?.dispose();
+    super.onClose();
+  }
+
+  // Moves on with the calendar, unless another week was chosen.
+  void _followWeek() {
+    if (_currentWeek == _knownWeek) return;
+    if (weekStart.value == _knownWeek) weekStart.value = _currentWeek;
+    _knownWeek = _currentWeek;
+  }
+
+  void showCurrentWeek() => weekStart.value = _currentWeek;
 
   final isDownloading = false.obs;
   final isEmailing = false.obs;
 
   /// This week and the 12 weeks before it, oldest first.
   List<DateTime> get weeks {
-    final current = GoalRange.weekly.startOf(_tracker.now.value);
+    final current = _currentWeek;
     return [
       for (int i = 12; i >= 0; i--)
         DateTime(current.year, current.month, current.day - 7 * i),

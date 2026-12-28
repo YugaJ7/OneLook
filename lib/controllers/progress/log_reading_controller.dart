@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:onelook/controllers/progress/progress_controller.dart';
 import 'package:onelook/controllers/save_mixin.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/data/models/health_metric.dart';
@@ -49,6 +50,10 @@ class LogReadingController extends GetxController with SaveMixin {
     };
     if (reading == null) return;
     if (await save(() => _tracker.readingStore.save('', reading))) {
+      // Show the week that the new reading is in.
+      if (Get.isRegistered<ProgressController>()) {
+        Get.find<ProgressController>().showCurrentWeek();
+      }
       closeForm('Reading saved');
     }
   }
