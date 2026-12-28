@@ -219,7 +219,9 @@ class TimerController extends GetxController with SaveMixin {
       for (final goal in _tracker.goals)
         if (goal.range == GoalRange.daily &&
             _openGoalIds.contains(goal.id) &&
-            goalProgress(goal, sessions, steps, now).isDone)
+            goalProgress(goal, sessions, steps, now,
+                    measured: _tracker.measuredTotals)
+                .isDone)
           goal,
     ];
   }

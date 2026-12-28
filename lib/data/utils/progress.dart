@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:onelook/data/models/activity_model.dart';
 import 'package:onelook/data/models/activity_session.dart';
+import 'package:onelook/data/models/daily_total.dart';
 import 'package:onelook/data/models/goal.dart';
 import 'package:onelook/data/models/hydration_plan.dart';
 
@@ -68,16 +71,44 @@ class GoalProgress {
 }
 
 GoalProgress goalProgress(Goal goal, List<ActivitySession> sessions,
-    Map<GoalRange, int> steps, DateTime now) {
+    Map<GoalRange, int> steps, DateTime now,
+    {List<DailyTotal> measured = const []}) {
   if (goal.kind == GoalKind.walking) {
     return GoalProgress(goal, steps[goal.range]);
   }
   final start = goal.range.startOf(now);
   final inPeriod = sessions.where((s) => !s.startedAt.isBefore(start));
   final current = goal.kind == GoalKind.calories
-      ? inPeriod.fold(0, (sum, s) => sum + s.calories)
+      ? _calories(
+          inPeriod,
+          measured.where(
+              (t) => t.kind == HealthTotal.calories && !t.day.isBefore(start)))
       : inPeriod.fold(Duration.zero, (sum, s) => sum + s.elapsed).inMinutes;
   return GoalProgress(goal, current);
+}
+
+// A watch may have measured the same exercise, so of each day only the higher
+// value counts.
+int _calories(
+    Iterable<ActivitySession> sessions, Iterable<DailyTotal> measured) {
+  final estimatedPerDay = <DateTime, double>{};
+  for (final session in sessions) {
+    final at = session.startedAt;
+    estimatedPerDay.update(
+        DateTime(at.year, at.month, at.day), (sum) => sum + session.calories,
+        ifAbsent: () => session.calories.toDouble());
+  }
+  final measuredPerDay = <DateTime, double>{};
+  for (final total in measured) {
+    measuredPerDay.update(total.day, (sum) => sum + total.value,
+        ifAbsent: () => total.value);
+  }
+  return {...estimatedPerDay.keys, ...measuredPerDay.keys}
+      .fold(
+          0.0,
+          (sum, day) =>
+              sum + max(estimatedPerDay[day] ?? 0, measuredPerDay[day] ?? 0))
+      .round();
 }
 
 /// How much of today's water was drunk.

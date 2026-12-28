@@ -235,7 +235,8 @@ class TrackerController extends GetxController {
 
   List<GoalProgress> get goalProgressList => [
         for (final goal in goals)
-          goalProgress(goal, sessions, steps, now.value),
+          goalProgress(goal, sessions, steps, now.value,
+              measured: measuredTotals),
       ];
 
   HydrationPlan? get hydrationPlan => hydrationPlans.firstOrNull;
