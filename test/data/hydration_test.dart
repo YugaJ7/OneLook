@@ -49,6 +49,17 @@ void main() {
     expect(isBehind(0, 12), isTrue);
     expect(isBehind(500, 12), isFalse);
     expect(isBehind(500, 16), isTrue);
+
+    // A Tuesday.
+    final evening = DateTime(2026, 7, 28, 20);
+    expect(
+        const HydrationProgress(HydrationPlan(hasReminders: false), 0)
+            .isBehind(evening),
+        isFalse);
+    expect(
+        const HydrationProgress(HydrationPlan(days: [1, 3]), 0)
+            .isBehind(evening),
+        isFalse);
   });
 
   testWidgets("only counts today's drinks", (tester) async {

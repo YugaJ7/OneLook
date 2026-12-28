@@ -252,11 +252,14 @@ SupplementModel supplement({
   int days = 7,
   List<String> times = const ['8:00 AM'],
   DateTime? createdAt,
+  bool isMedication = false,
+  bool reminderBefore = false,
 }) {
   final start = createdAt ?? DateTime.now();
   return SupplementModel(
     name: name,
     form: 'pill',
+    isMedication: isMedication,
     dosageAmount: 1,
     dosageTimes: times.length,
     frequency: frequency,
@@ -264,7 +267,7 @@ SupplementModel supplement({
     duration: days,
     meal: 'With meal',
     timeOfDay: times,
-    reminderBefore: false,
+    reminderBefore: reminderBefore,
     reminderAfter: false,
     tracking: [
       for (int d = 0; d < days; d++)

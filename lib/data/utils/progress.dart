@@ -93,6 +93,7 @@ class HydrationProgress {
 
   /// Whether a reminder that was due before [now] still isn't caught up with.
   bool isBehind(DateTime now) {
+    if (!plan.hasReminders || !plan.days.contains(now.weekday)) return false;
     final minutes = now.hour * 60 + now.minute;
     final due = plan.reminderMinutes.where((m) => m <= minutes).length;
     return due > 1 && currentMl < plan.expectedAfter(due - 2);

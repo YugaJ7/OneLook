@@ -70,9 +70,6 @@ class DeviceNotificationService implements NotificationService {
     );
   }
 
-  // Scheduled reminders count up from 0.
-  static const _immediateId = 100000;
-
   static bool get _isSupported =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
@@ -142,7 +139,8 @@ class DeviceNotificationService implements NotificationService {
     final mode = await canBeOnTime()
         ? AndroidScheduleMode.exactAllowWhileIdle
         : AndroidScheduleMode.inexactAllowWhileIdle;
-    for (final (id, reminder) in reminders.indexed) {
+    for (final MapEntry(key: id, value: reminder)
+        in numberReminders(reminders).entries) {
       await _plugin.zonedSchedule(
         id: id,
         title: reminder.title,
@@ -166,7 +164,7 @@ class DeviceNotificationService implements NotificationService {
     if (!_isSupported) return;
     await _initialize();
     await _plugin.show(
-      id: _immediateId + DateTime.now().millisecondsSinceEpoch % 100000,
+      id: reminderIdLimit + DateTime.now().millisecondsSinceEpoch % 100000,
       title: title,
       body: body,
       notificationDetails: _detailsOf(ReminderCategory.general),

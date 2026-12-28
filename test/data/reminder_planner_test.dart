@@ -124,6 +124,48 @@ void main() {
     expect(reminders.first.at, DateTime(2026, 7, 28, 9, 50));
   });
 
+  test('drinking does not push medication out', () {
+    final reminders = ReminderPlanner(
+      activities: const [],
+      supplements: [
+        supplement(
+            times: ['8:00 PM'],
+            days: 14,
+            createdAt: now,
+            isMedication: true,
+            reminderBefore: true)
+      ],
+      sessions: const [],
+      openGoals: const [],
+      hydration: const HydrationPlan(intervalMinutes: 60),
+      settings: _none,
+      now: now,
+      maxReminders: 50,
+    ).plan();
+    final doses =
+        reminders.where((r) => r.category == ReminderCategory.medication);
+
+    expect(reminders, hasLength(50));
+    expect(doses.length, greaterThan(10));
+  });
+
+  test("yesterday's late reminder survives midnight", () {
+    final reminders = plan(
+        activities: [withReminders(time: '23:45')],
+        at: DateTime(2026, 7, 29, 0, 5));
+
+    expect(reminders.first.at, DateTime(2026, 7, 29, 0, 15));
+  });
+
+  test('a reminder keeps its number when others go', () {
+    final reminders = plan(activities: [withReminders()]);
+    final all = numberReminders(reminders);
+    final rest = numberReminders(reminders.skip(3).toList());
+
+    expect(all, hasLength(reminders.length));
+    expect(rest.entries.every((e) => all[e.key] == e.value), isTrue);
+  });
+
   test('a reached goal is quiet until its next period', () {
     final daily =
         Goal.fromMap('g', {...goal().toMap(), 'reminderBefore': true});

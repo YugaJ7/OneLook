@@ -56,12 +56,31 @@ class ReminderPlanner {
 
   List<PlannedReminder> plan() {
     if (!settings.isEnabled) return const [];
+    // Yesterday's late reminders may still be due just after midnight.
     final reminders = [
-      for (int i = 0; i < daysAhead; i++)
+      for (int i = -1; i < daysAhead; i++)
         ..._planDay(DateTime(now.year, now.month, now.day + i)),
     ].where((r) => r.at.isAfter(now)).toList()
       ..sort((a, b) => a.at.compareTo(b.at));
-    return reminders.take(maxReminders).toList();
+    return _limit(reminders);
+  }
+
+  /// Keeps the soonest. Half of the places go to medication first, so that
+  /// frequent reminders to drink don't push it out.
+  List<PlannedReminder> _limit(List<PlannedReminder> reminders) {
+    if (reminders.length <= maxReminders) return reminders;
+    final doses = reminders
+        .where((r) => r.category == ReminderCategory.medication)
+        .take(maxReminders ~/ 2)
+        .toSet();
+    final others = reminders
+        .where((r) => !doses.contains(r))
+        .take(maxReminders - doses.length)
+        .toSet();
+    return reminders
+        .where((r) => doses.contains(r) || others.contains(r))
+        .take(maxReminders)
+        .toList();
   }
 
   Iterable<PlannedReminder> _planDay(DateTime day) {

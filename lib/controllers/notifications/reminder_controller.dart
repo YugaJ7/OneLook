@@ -50,6 +50,8 @@ class ReminderController extends GetxController {
       _tracker.isActive,
       _tracker.hydrationPlans,
       _tracker.waterIntakes,
+      // Water from other apps arrives here.
+      _tracker.measuredTotals,
       _settings.settings,
     ], (_) => _planSoon());
     // The permissions may have changed, and new days came within reach.
