@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/services.dart';
 import 'package:onelook/data/models/health_metric.dart';
 import 'package:onelook/data/models/health_reading.dart';
 import 'package:onelook/data/utils/health_week.dart';
@@ -67,10 +66,19 @@ String buildWeekReportText(DateTime weekStart, List<HealthWeek> weeks) {
   return buffer.toString().trimRight();
 }
 
-/// PDF file bytes for the weekly report. Uses Latin-1 safe characters only.
+// The fonts built into PDF readers lack characters such as the en dash.
+Future<pw.Font> _loadFont(String weight) async =>
+    pw.Font.ttf(await rootBundle.load('assets/fonts/NotoSans-$weight.ttf'));
+
+/// PDF file bytes for the weekly report.
 Future<Uint8List> buildWeekReportPdf(
     DateTime weekStart, List<HealthWeek> weeks) async {
-  final doc = pw.Document();
+  final doc = pw.Document(
+    theme: pw.ThemeData.withFont(
+      base: await _loadFont('Regular'),
+      bold: await _loadFont('Bold'),
+    ),
+  );
   doc.addPage(
     pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
@@ -82,7 +90,7 @@ Future<Uint8List> buildWeekReportPdf(
         ),
         pw.SizedBox(height: 4),
         pw.Text(
-          'Week: ${_asciiRange(weekStart)} (${weekRange(weekStart)})',
+          'Week: ${weekTitle(weekStart)} (${weekRange(weekStart)})',
           style: const pw.TextStyle(fontSize: 12, color: PdfColors.grey700),
         ),
         pw.SizedBox(height: 16),

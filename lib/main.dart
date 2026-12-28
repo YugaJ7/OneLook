@@ -1,6 +1,9 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:onelook/components/style/text.dart';
 import 'package:onelook/firebase_options.dart';
 import 'package:onelook/routes/account_routes.dart';
 import 'package:onelook/routes/activity_routes.dart';
@@ -21,7 +24,13 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  LicenseRegistry.addLicense(_fontLicense);
   runApp(const MyApp());
+}
+
+Stream<LicenseEntry> _fontLicense() async* {
+  final text = await rootBundle.loadString('assets/fonts/OFL.txt');
+  yield LicenseEntryWithLineBreaks(const ['Noto Sans'], text);
 }
 
 class MyApp extends StatelessWidget {
@@ -30,6 +39,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
+      theme: ThemeData(fontFamily: TextStyles.fontFamily),
       debugShowCheckedModeBanner: false,
       initialBinding: InitialBinding(),
       initialRoute: '/',
