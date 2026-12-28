@@ -5,54 +5,44 @@ import 'package:onelook/components/widgets/bottomsheet/time_sheet.dart';
 import 'package:onelook/controllers/home/add_activity.dart';
 import 'package:onelook/controllers/home/add_supplement.dart';
 import 'package:onelook/controllers/home/home.dart';
+import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
 import 'package:onelook/data/utils/time_parser.dart';
-import 'package:onelook/screens/home/add_activity.dart';
-import 'package:onelook/screens/home/add_supplement.dart';
+import 'package:onelook/routes/manager_routes.dart';
 
 import '../support/fakes.dart';
 
 void main() {
-  late FakeSupplementRepository supplements;
-  late FakeActivityRepository activities;
+  late FakeStores stores;
 
   setUp(() {
     setUpTestApp();
-    supplements = FakeSupplementRepository();
-    activities = FakeActivityRepository();
+    stores = FakeStores();
     Get.put<AuthRepository>(FakeAuthRepository(), permanent: true);
     Get.put<UserController>(FakeUserController(), permanent: true);
   });
   tearDown(Get.reset);
 
-  Future<void> open(WidgetTester tester, String route) async {
+  Future<void> open(WidgetTester tester, String route,
+      {Object? arguments}) async {
+    Get.put(stores.tracker()).start();
+    addTearDown(() => Get.find<TrackerController>().stop());
     useScreenSize(tester, const Size(400, 2400));
     await tester.pumpWidget(GetMaterialApp(
       initialRoute: '/home',
       getPages: [
         GetPage(name: '/home', page: () => const Scaffold(body: Text('HOME'))),
-        GetPage(
-          name: '/add_supplement',
-          page: () => AddSupplementScreen(),
-          binding: BindingsBuilder(() => Get.lazyPut(
-              () => AddSupplementController(repository: supplements))),
-        ),
-        GetPage(
-          name: '/add_activity',
-          page: () => AddActivityScreen(),
-          binding: BindingsBuilder(() =>
-              Get.lazyPut(() => AddActivityController(repository: activities))),
-        ),
+        ...managerRoutes,
       ],
     ));
-    Get.put(HomeScreenController(repository: supplements));
-    Get.toNamed(route);
+    Get.put(HomeScreenController());
+    Get.toNamed(route, arguments: arguments);
     await tester.pumpAndSettle();
   }
 
   Future<void> pickCustomTime(WidgetTester tester) async {
-    await tester.tap(find.text('Add Custom Time'));
+    await tester.tap(find.text('Add custom time'));
     await tester.pumpAndSettle();
     expect(find.byType(CustomTimeBottomSheet), findsOneWidget);
     await tester.tap(find.byIcon(Icons.check));
@@ -76,7 +66,7 @@ void main() {
     controller.submitSupplement();
     await tester.pumpAndSettle(const Duration(seconds: 4));
 
-    final saved = supplements.supplements.values.single;
+    final saved = stores.supplements.items.single;
     expect(saved.timeOfDay, ['09:05 PM']);
     expect(find.text('HOME'), findsOneWidget);
     expect(Get.find<HomeScreenController>().todayDoses.single.name, 'Iron');
@@ -106,7 +96,7 @@ void main() {
     await openDialog();
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
-    expect(duration.value, '3 days');
+    expect(duration.value, '30 days');
 
     await openDialog();
     final input = find.descendant(
@@ -133,27 +123,28 @@ void main() {
     controller.submitActivity();
     await tester.pumpAndSettle(const Duration(seconds: 4));
 
-    expect(activities.activities.single.form, 'Yoga');
+    expect(stores.activities.items.single.form, 'Yoga');
     expect(find.text('HOME'), findsOneWidget);
   });
 
   testWidgets('a slow save ignores taps and then closes the form',
       (tester) async {
-    activities.delay = const Duration(seconds: 20); // Longer than the timeout.
+    stores.activities.delay =
+        const Duration(seconds: 20); // Longer than the timeout.
     await open(tester, '/add_activity');
     await tester.tap(find.text('Yoga'));
     await tester.tap(find.text('Morning'));
     Get.find<AddActivityController>().submitActivity();
     await tester.pump();
 
-    await tester.tap(find.text('Add Custom Time'), warnIfMissed: false);
+    await tester.tap(find.text('Add custom time'), warnIfMissed: false);
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(CustomTimeBottomSheet), findsNothing);
 
     await tester.pump(const Duration(seconds: 8));
     await tester.pumpAndSettle();
     expect(find.text('HOME'), findsOneWidget);
-    expect(find.textContaining('saved on this device'), findsOneWidget);
+    expect(find.textContaining('added successfully'), findsOneWidget);
     await tester.pump(const Duration(seconds: 20));
     await tester.pumpAndSettle();
   });

@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:onelook/components/style/button.dart';
+import 'package:onelook/components/design/design.dart';
+import 'package:onelook/components/form/activity_grid.dart';
+import 'package:onelook/components/form/form_scaffold.dart';
+import 'package:onelook/components/form/form_section.dart';
+import 'package:onelook/components/form/reminder_fields.dart';
+import 'package:onelook/components/form/time_of_day_field.dart';
 import 'package:onelook/components/style/text.dart';
-import 'package:onelook/components/widgets/bottomsheet/time_sheet.dart';
-import 'package:onelook/components/widgets/buttons/elevated_button.dart';
-import 'package:onelook/components/widgets/buttons/outlined_button.dart';
-import 'package:onelook/components/widgets/common/activity_option_tile.dart';
 import 'package:onelook/components/widgets/common/duration_picker.dart';
-import 'package:onelook/components/widgets/common/block_while_saving.dart';
-import 'package:onelook/components/widgets/common/form_option_tile.dart';
-import 'package:onelook/components/widgets/common/reminder_toggle_row.dart';
+import 'package:onelook/components/widgets/dialog/confirm_delete.dart';
 import 'package:onelook/constants/app_color.dart';
 import 'package:onelook/controllers/home/add_activity.dart';
 
@@ -19,235 +18,113 @@ class AddActivityScreen extends StatelessWidget {
   AddActivityScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
+  Widget build(BuildContext context) => FormScaffold(
+        title: controller.isEditing ? 'Make changes in' : 'Add Activity',
+        isSaving: controller.isSaving,
+        actions: _buildActions(context),
+        children: [
+          if (controller.isEditing)
+            _buildHeader(context)
+          else
+            FormSection(
+              title: 'Choose the type of activity',
+              child: Obx(() => ActivityGrid(
+                    selected: controller.selectedForm.value,
+                    onSelect: (kind) =>
+                        controller.selectedForm.value = kind.label,
+                  )),
+            ),
+          FormSection(
+            title: 'Time of day',
+            child: Obx(() => TimeOfDayField(
+                  selected: controller.selectedTimeOption.value,
+                  customLabel: controller.customTimeLabel,
+                  customMinutes: controller.customMinutes.value,
+                  onSelect: (label) =>
+                      controller.selectedTimeOption.value = label,
+                  onCustomTime: controller.setCustomTime,
+                )),
+          ),
+          FormSection(
+            title: 'Activity duration',
+            hint: '(hours/minutes)',
+            showDivider: false,
+            child: DurationPicker(
+              initialHour: controller.duration.value.inHours.clamp(0, 23),
+              initialMinute: controller.duration.value.inMinutes % 60,
+              onChanged: (h, m) =>
+                  controller.duration.value = Duration(hours: h, minutes: m),
+            ),
+          ),
+          ReminderFields(
+            before: controller.isReminderBeforeTimeChecked,
+            after: controller.isReminderAfterTimeChecked,
+          ),
+        ],
+      );
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: BlockWhileSaving(
-          isSaving: controller.isSaving,
-          child: SafeArea(
-            child: SingleChildScrollView(
+  Widget _buildHeader(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: Stack(
+          children: [
+            Center(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: width * 0.06),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: GestureDetector(
-                            onTap: () => Navigator.of(context).pop(),
-                            child: Image.asset('assets/icons/close.png',
-                                width: 40, height: 40),
-                          ),
-                        ),
-                        SizedBox(height: height * 0.017),
-                        Center(
-                          child: Text("Add Activity",
-                              style: TextStyles.withColor(
-                                      textcolor: AppColors.deepBlue)
-                                  .headline1),
-                        ),
-                        sectionSpacing(height),
-                        sectionTitle("Choose the type of activity"),
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            double screenWidth = constraints.maxWidth;
-                            // Set how many tiles per row you want to allow
-                            int crossAxisCount = ((screenWidth) / (82)).floor();
-
-                            // Total horizontal spacing = (crossAxisCount - 1) gaps
-                            double spacing = 16;
-                            double totalSpacing =
-                                spacing * (crossAxisCount - 1);
-
-                            // Calculate tile width
-                            double tileWidth =
-                                (screenWidth - totalSpacing) / crossAxisCount;
-
-                            return Wrap(
-                              spacing: spacing,
-                              runSpacing: 24,
-                              children: List.generate(
-                                controller.activity.length,
-                                (index) {
-                                  final item = controller.activity[index];
-                                  return Obx(() => SizedBox(
-                                        width: tileWidth,
-                                        child: ActivityOptionTile(
-                                          icon: item['icon']!,
-                                          label: item['label']!,
-                                          selected: controller
-                                                  .selectedFormIndex.value ==
-                                              index,
-                                          onTap: () => controller
-                                              .selectedFormIndex.value = index,
-                                        ),
-                                      ));
-                                },
-                              ),
-                            );
-                          },
-                        ),
-                        sectionSpacing(height),
-                        Divider(
-                          color: AppColors.lightGrey,
-                          thickness: 1,
-                        ),
-                        sectionSpacing(height),
-                        sectionTitle("Time of Day"),
-                        SizedBox(
-                          height: 92,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: controller.timesOfDay.length,
-                            itemBuilder: (_, index) {
-                              final item = controller.timesOfDay[index];
-                              return Obx(() {
-                                final isSelected =
-                                    controller.selectedTimeOption.value ==
-                                        item['label'];
-                                return FormOptionTile(
-                                  icon: item['icon']!,
-                                  label: item['label']!,
-                                  selected: isSelected,
-                                  onTap: () {
-                                    controller.selectedTimeOption.value =
-                                        item['label']!;
-                                    controller.isCustomTimeSelected.value =
-                                        false;
-                                  },
-                                );
-                              });
-                            },
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(width: 16),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Obx(() => CustomOutlinedButton(
-                              text: controller.isCustomTimeSelected.value
-                                  ? controller.customTimeDisplay
-                                  : "Add Custom Time",
-                              onPressed: () {
-                                showModalBottomSheet(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.vertical(
-                                        top: Radius.circular(20)),
-                                  ),
-                                  builder: (_) => CustomTimeBottomSheet(
-                                    initialHour: controller.customHour.value,
-                                    initialMinute:
-                                        controller.customMinute.value,
-                                    onConfirm: controller.setCustomTime,
-                                  ),
-                                );
-                              },
-                              textStyle: TextStyles.buttontext2,
-                              buttonStyle: ButtonStyles.smallprimary,
-                            )),
-                        sectionSpacing(height),
-                        Divider(
-                          color: AppColors.lightGrey,
-                          thickness: 1,
-                        ),
-                        sectionSpacing(height),
-                        sectionTitleRich(
-                            "Activity duration ", "(hours/minutes)"),
-                        Obx(() => DurationPicker(
-                              initialHour: controller.durationHour.value,
-                              initialMinute: controller.durationMinute.value,
-                              onChanged: (h, m) {
-                                controller.durationHour.value = h;
-                                controller.durationMinute.value = m;
-                              },
-                            )),
-                      ],
+                  Container(
+                    width: 88,
+                    height: 88,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.lilacPetalsDark,
+                      border: Border.all(width: 4, color: AppColors.violet),
+                    ),
+                    child: Center(
+                      child: Image.asset(
+                          'assets/icons/${controller.kind.icon}.png',
+                          width: 52,
+                          height: 52,
+                          color: AppColors.purplePlum),
                     ),
                   ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: width * 0.06),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        sectionSpacing(height),
-                        sectionSpacing(height),
-                        Text("Set Reminder",
-                            style: TextStyles.withColor(
-                                    textcolor: AppColors.deepBlue)
-                                .headline2),
-                        SizedBox(height: 8),
-                        ReminderToggleRow(
-                          label: "Before the scheduled time",
-                          value: controller.isReminderBeforeTimeChecked,
-                        ),
-                        Divider(
-                          color: AppColors.lightGrey,
-                          thickness: 1,
-                        ),
-                        ReminderToggleRow(
-                          label: "After the scheduled time",
-                          value: controller.isReminderAfterTimeChecked,
-                        ),
-                        Divider(
-                          color: AppColors.lightGrey,
-                          thickness: 1,
-                        ),
-                        sectionSpacing(height),
-                        SizedBox(
-                          height: 60,
-                          width: double.infinity,
-                          child: Obx(() => CustomElevatedButton(
-                                text: controller.isSaving.value
-                                    ? 'Adding...'
-                                    : 'Add Activity',
-                                buttonStyle: ButtonStyles.buttonprimary,
-                                textStyle: TextStyles.buttontext1,
-                                onPressed: controller.submitActivity,
-                              )),
-                        ),
-                        sectionSpacing(height),
-                      ],
-                    ),
-                  ),
+                  const SizedBox(height: 12),
+                  Text(controller.selectedForm.value,
+                      style: TextStyles.withColor(textcolor: AppColors.deepBlue)
+                          .headline2),
                 ],
               ),
             ),
-          )),
-    );
-  }
-
-  Widget sectionTitle(String title) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(
-          title,
-          style: TextStyles.withColor(textcolor: AppColors.deepBlue).headline3,
+            Positioned(
+              right: 0,
+              top: 20,
+              child: IconButton(
+                tooltip: 'Delete activity',
+                icon: const AppIcon('bin', color: AppColors.purplePlum),
+                onPressed: () async {
+                  if (await confirmDelete(
+                      context, controller.selectedForm.value)) {
+                    await controller.deleteActivity();
+                  }
+                },
+              ),
+            ),
+          ],
         ),
       );
 
-  Widget sectionTitleRich(String title, String subtitle) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                  text: title,
-                  style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                      .headline3),
-              TextSpan(
-                  text: subtitle,
-                  style: TextStyles.withColor(textcolor: AppColors.darkGrey)
-                      .bodytext3),
-            ],
+  List<Widget> _buildActions(BuildContext context) => [
+        Obx(() => AppButton(
+              label: controller.isEditing ? 'Confirm changes' : 'Add Activity',
+              isLoading: controller.isSaving.value,
+              onPressed: controller.submitActivity,
+            )),
+        if (controller.isEditing) ...[
+          const SizedBox(height: 20),
+          AppButton(
+            label: 'Cancel',
+            variant: AppButtonVariant.secondary,
+            icon: AppButtonIcon.cancel,
+            onPressed: () => Navigator.maybePop(context),
           ),
-        ),
-      );
-
-  Widget sectionSpacing(double height) => SizedBox(height: height * 0.022);
+        ],
+      ];
 }

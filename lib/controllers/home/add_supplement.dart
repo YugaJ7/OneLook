@@ -1,22 +1,20 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:onelook/components/widgets/dialog/duration_dialog.dart';
-import 'package:onelook/controllers/home/home.dart';
+import 'package:onelook/controllers/save_mixin.dart';
+import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/data/models/supplement_model.dart';
-import 'package:onelook/data/repository/auth_repository.dart';
-import 'package:onelook/data/repository/supplement_repository.dart';
-import 'package:onelook/data/utils/firestore_write.dart';
 import 'package:onelook/data/utils/time_formatter.dart';
 
-class AddSupplementController extends GetxController {
-  AddSupplementController({SupplementRepository? repository})
-      : _repo = repository ?? SupplementRepository();
+/// Adds a supplement, or edits [existing].
+class AddSupplementController extends GetxController with SaveMixin {
+  AddSupplementController({this.existing});
 
-  final SupplementRepository _repo;
+  final SupplementModel? existing;
+  final _store = Get.find<TrackerController>().supplementStore;
   final textController = TextEditingController();
-  final isSaving = false.obs;
+
+  bool get isEditing => existing != null;
 
   // Supplement Info
   final selectedFormIndex = 0.obs;
@@ -31,34 +29,26 @@ class AddSupplementController extends GetxController {
   final selectedMealOption = ''.obs;
 
   // Reminder Toggles
-  final isReminderBeforeTimeChecked = false.obs;
-  final isReminderAfterTimeChecked = false.obs;
+  final isReminderBeforeTimeChecked = true.obs;
+  final isReminderAfterTimeChecked = true.obs;
 
-  // Time of Day Selection
-  final timesOfDay = [
-    {"icon": "sunrise", "label": "Morning"},
-    {"icon": "afternoon", "label": "Afternoon"},
-    {"icon": "sunset", "label": "Evening"},
-    {"icon": "night", "label": "Night"},
-  ];
-  final times = [
-    {"label": "Morning", "time": "8:00 AM"},
-    {"label": "Afternoon", "time": "12:00 PM"},
-    {"label": "Evening", "time": "4:00 PM"},
-    {"label": "Night", "time": "8:00 PM"},
-  ];
+  /// What each time of day is saved as.
+  static const presetTimes = {
+    'Morning': '8:00 AM',
+    'Afternoon': '12:00 PM',
+    'Evening': '4:00 PM',
+    'Night': '8:00 PM',
+  };
 
   final selectedTimeOptions = <RxString>[].obs;
-  final isCustomTimeSelected = <RxBool>[].obs;
-  final customTimeDisplayList = <String>[].obs;
 
   // Supplement Forms
   final supplementForms = [
-    {"icon": "pill", "label": "pill"},
-    {"icon": "tablet", "label": "tablet"},
-    {"icon": "sachet", "label": "sachet"},
-    {"icon": "drops", "label": "drops"},
-    {"icon": "spoon", "label": "spoon"},
+    'pill',
+    'tablet',
+    'sachet',
+    'drops',
+    'spoon',
   ];
 
   final frequencyOptions = [
@@ -75,8 +65,6 @@ class AddSupplementController extends GetxController {
     '30 days',
     '60 days',
     '90 days',
-    // 'Ongoing Use',
-    // 'Indefinite',
     'Custom...'
   ];
 
@@ -88,40 +76,55 @@ class AddSupplementController extends GetxController {
     "No meal",
   ];
 
-  // Custom Time Picker Temporaries
-  final customHour = 0.obs;
-  final customMinute = 0.obs;
+  /// The time of dose [index] when it isn't one of [presetTimes].
+  String? customTimeLabel(int index) {
+    final time = selectedTimeOptions[index].value;
+    return time.isEmpty || presetTimes.containsValue(time) ? null : time;
+  }
 
   @override
   void onInit() {
     super.onInit();
     selectedFrequency.value = frequencyOptions[0];
-    selectedDuration.value = durationOptions[0];
+    selectedDuration.value = '30 days';
     selectedMealOption.value = 'Before meal';
     _initializeSelections(1); // Default: 1 dosage time
+    if (existing != null) _load(existing!);
   }
 
+  void _load(SupplementModel supplement) {
+    textController.text = supplement.name;
+    final form = supplementForms.indexOf(supplement.form);
+    selectedFormIndex.value = form < 0 ? 0 : form;
+    selectedDosageTimes.value = supplement.timeOfDay.length;
+    selectedDosageAmount.value = supplement.dosageAmount;
+    selectedFrequency.value = supplement.frequency;
+    selectedDuration.value = _daysLabel(supplement.duration);
+    selectedMealOption.value = supplement.meal;
+    isReminderBeforeTimeChecked.value = supplement.reminderBefore;
+    isReminderAfterTimeChecked.value = supplement.reminderAfter;
+    selectedTimeOptions.value = [for (final t in supplement.timeOfDay) t.obs];
+  }
+
+  static String _daysLabel(int days) => days == 1 ? '1 day' : '$days days';
+
   void _initializeSelections(int count) {
-    selectedTimeOptions.value = List.generate(count, (_) => ''.obs);
-    isCustomTimeSelected.value = List.generate(count, (_) => false.obs);
-    customTimeDisplayList.value =
-        List.generate(count, (_) => "Add Custom Time");
+    final kept = selectedTimeOptions.take(count).toList();
+    selectedTimeOptions.value = [
+      ...kept,
+      for (int i = kept.length; i < count; i++) ''.obs,
+    ];
   }
 
   /// Handles preset time slot selection
   void setPresetTime(int index, String label) {
     selectedTimeOptions[index].value = label;
-    isCustomTimeSelected[index].value = false;
   }
 
   /// Handles custom time selection
   void setCustomTime(int index, int hour, int minute) {
     final label = TimeFormatter.toAmPm(hour, minute);
-    customHour.value = hour;
-    customMinute.value = minute;
     selectedTimeOptions[index].value = label;
-    isCustomTimeSelected[index].value = true;
-    customTimeDisplayList[index] = label;
   }
 
   /// Handles dosage times update (when user taps selector)
@@ -142,7 +145,7 @@ class AddSupplementController extends GetxController {
       builder: (_) => const CustomDurationDialog(),
     );
     if (days != null) {
-      selectedDuration.value = days == 1 ? '1 day' : '$days days';
+      selectedDuration.value = _daysLabel(days);
     }
   }
 
@@ -152,81 +155,55 @@ class AddSupplementController extends GetxController {
     if (match != null) {
       return int.tryParse(match.group(0) ?? '') ?? 30;
     }
-    // For 'Ongoing Use' or 'Indefinite', fallback to default
     return 30;
   }
 
-  /// Final submission method (you can later convert this to send model to backend)
-  void submitSupplement() async {
-    if (isSaving.value) return;
-
+  Future<void> submitSupplement() async {
     final name = textController.text.trim();
-
-    // Validation
-    if (name.isEmpty ||
-        selectedFormIndex.value < 0 ||
-        selectedDosageTimes.value < 1 ||
-        selectedDosageAmount.value < 1 ||
-        selectedMealOption.value.isEmpty ||
-        selectedTimeOptions.any((rx) => rx.value.isEmpty)) {
+    if (name.isEmpty || selectedTimeOptions.any((rx) => rx.value.isEmpty)) {
       Get.snackbar("Missing Info", "Please fill all required fields.");
       return;
     }
+    if (!await save(() => _store.save(existing?.id ?? '', _build(name)))) {
+      return;
+    }
+    isEditing ? showChangesSaved() : closeForm('Supplement added');
+  }
 
-    final int durationDays = _parseDuration(selectedDuration.value);
-
-    // Build timeOfDay from reactive strings
-    final List<String> timeSlots =
-        selectedTimeOptions.map((rx) => rx.value).toList();
-
-    // Initialize tracking: duration days x dosageTimes
-    final tracking = List.generate(durationDays, (_) {
-      return {
-        for (int i = 0; i < selectedDosageTimes.value; i++) 'dose_$i': false,
-      };
-    });
-
-    final now = DateTime.now();
-    final model = SupplementModel(
+  SupplementModel _build(String name) {
+    final days = _parseDuration(selectedDuration.value);
+    final createdAt = existing?.createdAt ?? DateTime.now();
+    return SupplementModel(
       name: name,
-      form: supplementForms[selectedFormIndex.value]["label"]!,
+      form: supplementForms[selectedFormIndex.value],
       dosageAmount: selectedDosageAmount.value,
       dosageTimes: selectedDosageTimes.value,
       frequency: selectedFrequency.value,
-      duration: durationDays,
+      duration: days,
       meal: selectedMealOption.value,
-      timeOfDay: timeSlots,
+      timeOfDay: [for (final rx in selectedTimeOptions) rx.value],
       reminderBefore: isReminderBeforeTimeChecked.value,
       reminderAfter: isReminderAfterTimeChecked.value,
-      tracking: tracking,
-      createdAt: now,
-      endDate: now.add(Duration(days: durationDays)),
+      tracking: SupplementModel.buildTracking(
+          days, selectedDosageTimes.value, _latestTracking()),
+      createdAt: createdAt,
+      endDate: createdAt.add(Duration(days: days)),
     );
+  }
 
-    isSaving.value = true;
-    try {
-      final userId = Get.find<AuthRepository>().currentUserId;
+  // Doses may have been checked, here or on another phone, since the form was
+  // opened.
+  List<Map<String, bool>> _latestTracking() {
+    if (existing == null) return const [];
+    return Get.find<TrackerController>()
+        .supplements
+        .firstWhere((s) => s.id == existing!.id, orElse: () => existing!)
+        .tracking;
+  }
 
-      if (userId != null) {
-        final isSynced = await confirmWrite(_repo.addSupplement(userId, model));
-        // closeOverlays: Get.back() would only dismiss an open snackbar.
-        if (!isClosed) Get.back(closeOverlays: true);
-        Get.snackbar(
-            "Success",
-            isSynced
-                ? "Supplement added"
-                : "Supplement saved on this device. It will sync when you're online.");
-        if (Get.isRegistered<HomeScreenController>()) {
-          Get.find<HomeScreenController>().refreshDoses();
-        }
-      } else {
-        Get.snackbar("Error", "No user logged in.");
-      }
-    } catch (e) {
-      log(e.toString());
-      Get.snackbar("Error", "Failed to add supplement: $e");
-    } finally {
-      isSaving.value = false;
+  Future<void> deleteSupplement() async {
+    if (await save(() => _store.delete(existing!.id))) {
+      closeForm('Supplement deleted');
     }
   }
 

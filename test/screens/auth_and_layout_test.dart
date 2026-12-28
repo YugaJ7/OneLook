@@ -6,6 +6,8 @@ import 'package:onelook/controllers/auth/login_controller.dart';
 import 'package:onelook/controllers/auth/onboarding_controller.dart';
 import 'package:onelook/controllers/auth/sign_up_controller.dart';
 import 'package:onelook/controllers/home/home.dart';
+import 'package:onelook/controllers/home/navbar_controller.dart';
+import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
 import 'package:onelook/screens/auth/forgot.dart';
@@ -113,9 +115,13 @@ void main() {
       },
       'confirm': () => const ConfirmScreen(),
       'home': () {
-        Get.put(HomeScreenController(
-            repository: FakeSupplementRepository()
-              ..supplements['a'] = supplement()));
+        final stores = FakeStores()
+          ..supplements.put('a', supplement())
+          ..activities.put('b', activity())
+          ..goals.put('c', goal());
+        Get.put(stores.tracker()).start();
+        Get.put(NavbarController());
+        Get.put(HomeScreenController());
         return HomeScreen();
       },
     };
@@ -127,6 +133,7 @@ void main() {
           await tester.pumpWidget(GetMaterialApp(home: build()));
           await tester.pump(const Duration(milliseconds: 100));
           expect(tester.takeException(), isNull);
+          if (name == 'home') Get.find<TrackerController>().stop();
         });
       }
     }
@@ -142,7 +149,8 @@ void main() {
   });
 
   testWidgets('greeting updates when the name arrives', (tester) async {
-    Get.put(HomeScreenController(repository: FakeSupplementRepository()));
+    Get.put(FakeStores().tracker());
+    Get.put(HomeScreenController());
     await tester.pumpWidget(GetMaterialApp(home: HomeScreen()));
     user.name.value = 'Asha';
     await tester.pump();

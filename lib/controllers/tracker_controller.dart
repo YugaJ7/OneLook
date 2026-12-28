@@ -1,0 +1,196 @@
+import 'dart:async';
+import 'dart:developer';
+
+import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
+import 'package:onelook/data/models/activity_model.dart';
+import 'package:onelook/data/models/activity_session.dart';
+import 'package:onelook/data/models/goal.dart';
+import 'package:onelook/data/models/health_metric.dart';
+import 'package:onelook/data/models/health_reading.dart';
+import 'package:onelook/data/models/supplement_model.dart';
+import 'package:onelook/data/models/today_dose_item.dart';
+import 'package:onelook/data/repository/collections.dart';
+import 'package:onelook/data/repository/supplement_repository.dart';
+import 'package:onelook/data/repository/user_collection.dart';
+import 'package:onelook/data/services/health_source.dart';
+import 'package:onelook/data/utils/dose_schedule.dart';
+import 'package:onelook/data/utils/health_week.dart';
+import 'package:onelook/data/utils/progress.dart';
+
+/// Keeps the signed-in user's data up to date for every screen.
+class TrackerController extends GetxController {
+  TrackerController({
+    UserCollection<ActivityModel>? activityStore,
+    SupplementRepository? supplementStore,
+    UserCollection<Goal>? goalStore,
+    UserCollection<ActivitySession>? sessionStore,
+    UserCollection<HealthReading>? readingStore,
+    HealthSource? health,
+    DateTime Function()? clock,
+  })  : activityStore = activityStore ?? activityCollection(),
+        supplementStore = supplementStore ?? SupplementRepository(),
+        goalStore = goalStore ?? goalCollection(),
+        sessionStore = sessionStore ?? sessionCollection(),
+        readingStore = readingStore ?? readingCollection(),
+        health = health ?? DeviceHealthSource(),
+        _clock = clock ?? DateTime.now;
+
+  final UserCollection<ActivityModel> activityStore;
+  final SupplementRepository supplementStore;
+  final UserCollection<Goal> goalStore;
+  final UserCollection<ActivitySession> sessionStore;
+  final UserCollection<HealthReading> readingStore;
+  final HealthSource health;
+  final DateTime Function() _clock;
+
+  final activities = <ActivityModel>[].obs;
+  final supplements = <SupplementModel>[].obs;
+  final goals = <Goal>[].obs;
+  final sessions = <ActivitySession>[].obs;
+
+  /// Typed in by the user.
+  final loggedReadings = <HealthReading>[].obs;
+
+  /// Read from the phone or watch.
+  final measuredReadings = <HealthReading>[].obs;
+  final healthLink = HealthLink.notLinked.obs;
+
+  /// Steps so far in each period. A period is missing when steps can't be read.
+  final steps = <GoalRange, int>{}.obs;
+
+  /// The current time, refreshed every minute and when the app is reopened.
+  late final Rx<DateTime> now = _clock().obs;
+
+  final _loaded = <String>{}.obs;
+  final loadError = false.obs;
+  bool get isLoading => _loaded.length < 5 && !loadError.value;
+
+  final _subscriptions = <StreamSubscription<Object?>>[];
+  Timer? _ticker;
+  AppLifecycleListener? _lifecycle;
+  bool _isActive = false;
+
+  /// Starts following the signed-in user's data.
+  void start() {
+    if (_isActive) stop();
+    _isActive = true;
+    _follow('activities', activityStore, activities);
+    _follow('supplements', supplementStore, supplements);
+    _follow('goals', goalStore, goals);
+    _follow('sessions', sessionStore, sessions);
+    _follow('readings', readingStore, loggedReadings);
+    _ticker = Timer.periodic(const Duration(minutes: 1), (_) => _tick());
+    _lifecycle = AppLifecycleListener(onResume: refreshAll);
+    _tick();
+    unawaited(refreshHealth());
+  }
+
+  /// Forgets everything, so the next user never sees it.
+  void stop() {
+    _isActive = false;
+    for (final subscription in _subscriptions) {
+      unawaited(subscription.cancel());
+    }
+    _subscriptions.clear();
+    _ticker?.cancel();
+    _lifecycle?.dispose();
+    _lifecycle = null;
+    for (final list in <RxList<Object?>>[
+      activities,
+      supplements,
+      goals,
+      sessions,
+      loggedReadings,
+      measuredReadings,
+    ]) {
+      list.clear();
+    }
+    steps.clear();
+    _loaded.clear();
+    loadError.value = false;
+  }
+
+  @override
+  void onClose() {
+    stop();
+    super.onClose();
+  }
+
+  void _follow<T>(String name, UserCollection<T> store, RxList<T> target) {
+    try {
+      _subscriptions.add(store.watch().listen((items) {
+        target.assignAll(items);
+        _loaded.add(name);
+      }, onError: (Object e) => _onLoadError(name, e)));
+    } catch (e) {
+      _onLoadError(name, e);
+    }
+  }
+
+  void _onLoadError(String name, Object error) {
+    log('Loading $name failed: $error');
+    loadError.value = true;
+  }
+
+  void _tick() => now.value = _clock();
+
+  Future<void> refreshAll() async {
+    // A Firestore listener ends with its first error.
+    if (loadError.value && _isActive) return start();
+    _tick();
+    await refreshHealth();
+  }
+
+  Future<void> refreshHealth() async {
+    final link = await health.check();
+    if (!_isActive) return;
+    healthLink.value = link;
+    if (link != HealthLink.linked) {
+      steps.clear();
+      measuredReadings.clear();
+      return;
+    }
+    final to = _clock();
+    final counts = <GoalRange, int>{};
+    for (final range in GoalRange.values) {
+      final count = await health.steps(range.startOf(to), to);
+      if (count != null) counts[range] = count;
+    }
+    final readings =
+        await health.readings(to.subtract(const Duration(days: 30)), to);
+    if (!_isActive) return;
+    steps.assignAll(counts);
+    measuredReadings.assignAll(readings);
+  }
+
+  Future<HealthLink> linkHealth() async {
+    healthLink.value = await health.link();
+    await refreshHealth();
+    return healthLink.value;
+  }
+
+  List<TodayDoseItem> get todayDoses => [
+        for (final supplement in supplements)
+          ...dosesForDay(supplement.id, supplement, now.value),
+      ]..sort(compareDoses);
+
+  List<ActivityProgress> get todayActivities =>
+      activityProgress(activities, sessions, now.value);
+
+  List<GoalProgress> get goalProgressList => [
+        for (final goal in goals)
+          goalProgress(goal, sessions, steps, now.value),
+      ];
+
+  List<HealthReading> get readings => [...loggedReadings, ...measuredReadings];
+
+  HealthReading? latestReading(HealthMetric metric) =>
+      readings.where((r) => r.metric == metric).fold<HealthReading?>(
+          null,
+          (latest, r) =>
+              latest == null || r.takenAt.isAfter(latest.takenAt) ? r : latest);
+
+  HealthWeek healthWeek(HealthMetric metric, DateTime weekStart) =>
+      HealthWeek.from(metric, readings, weekStart);
+}

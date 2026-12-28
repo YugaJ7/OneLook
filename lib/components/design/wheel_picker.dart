@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:onelook/components/style/text.dart';
 import 'package:onelook/constants/app_color.dart';
 
+/// Which half of a two-wheel picker this is; [only] when it stands alone.
+enum WheelSide { left, right, only }
+
 /// A scroll wheel for choosing one of [itemCount] values.
 class WheelPicker extends StatefulWidget {
   final int itemCount;
@@ -9,6 +12,7 @@ class WheelPicker extends StatefulWidget {
   final int selectedIndex;
   final ValueChanged<int> onChanged;
   final double width;
+  final WheelSide side;
 
   const WheelPicker({
     super.key,
@@ -17,6 +21,7 @@ class WheelPicker extends StatefulWidget {
     required this.selectedIndex,
     required this.onChanged,
     this.width = 214,
+    this.side = WheelSide.only,
   });
 
   @override
@@ -48,23 +53,34 @@ class _WheelPickerState extends State<WheelPicker> {
     widget.onChanged(index);
   }
 
+  BorderRadius _rounded(double radius) {
+    final corner = Radius.circular(radius);
+    return BorderRadius.horizontal(
+      left: widget.side == WheelSide.right ? Radius.zero : corner,
+      right: widget.side == WheelSide.left ? Radius.zero : corner,
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Container(
         width: widget.width,
         height: 206,
         decoration: BoxDecoration(
           color: AppColors.lilacPetals,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: _rounded(20),
         ),
         child: Stack(
           alignment: Alignment.center,
           children: [
             Container(
               height: 50,
-              margin: const EdgeInsets.symmetric(horizontal: 12),
+              margin: EdgeInsets.only(
+                left: widget.side == WheelSide.right ? 0 : 12,
+                right: widget.side == WheelSide.left ? 0 : 12,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.violetLight,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: _rounded(12),
               ),
             ),
             ListWheelScrollView.useDelegate(

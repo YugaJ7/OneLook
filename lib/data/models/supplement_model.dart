@@ -1,4 +1,5 @@
 class SupplementModel {
+  final String id;
   final String name;
   final String form;
   final int dosageAmount;
@@ -14,6 +15,7 @@ class SupplementModel {
   final DateTime endDate;
 
   SupplementModel({
+    this.id = '',
     required this.name,
     required this.form,
     required this.dosageAmount,
@@ -47,8 +49,9 @@ class SupplementModel {
     };
   }
 
-  factory SupplementModel.fromMap(Map<String, dynamic> data) {
+  factory SupplementModel.fromMap(String id, Map<String, dynamic> data) {
     return SupplementModel(
+      id: id,
       name: data['name'],
       form: data['form'],
       dosageAmount: data['dosageAmount'],
@@ -66,4 +69,17 @@ class SupplementModel {
       endDate: DateTime.parse(data['endDate']),
     );
   }
+
+  /// The tracking list for [days] days with [doses] doses each, keeping what
+  /// has already been checked in [previous].
+  static List<Map<String, bool>> buildTracking(int days, int doses,
+          [List<Map<String, bool>> previous = const []]) =>
+      [
+        for (int day = 0; day < days; day++)
+          {
+            for (int i = 0; i < doses; i++)
+              'dose_$i':
+                  day < previous.length && (previous[day]['dose_$i'] ?? false),
+          }
+      ];
 }

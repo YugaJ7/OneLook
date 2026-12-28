@@ -1,86 +1,39 @@
 import 'dart:developer';
 
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
 import 'package:onelook/data/models/today_dose_item.dart';
-import 'package:onelook/data/repository/supplement_repository.dart';
 import 'package:onelook/data/utils/dose_schedule.dart';
 
 class HomeScreenController extends GetxController {
-  HomeScreenController({SupplementRepository? repository})
-      : _repository = repository ?? SupplementRepository();
-
-  final SupplementRepository _repository;
+  final TrackerController tracker = Get.find();
   final UserController userController = Get.find<UserController>();
-  final RxList<TodayDoseItem> todayDoses = <TodayDoseItem>[].obs;
 
-  late final AppLifecycleListener _lifecycleListener;
+  // Taps show right away: offline, saving takes until the phone reconnects.
+  final _unsaved = <(String, int, int), bool>{}.obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-    // The day may have changed while the app was in the background.
-    _lifecycleListener = AppLifecycleListener(onResume: refreshDoses);
-    refreshDoses();
-  }
+  List<TodayDoseItem> get todayDoses => [
+        for (final dose in tracker.todayDoses)
+          dose.copyWith(isChecked: _unsaved[_keyOf(dose)] ?? dose.isChecked),
+      ]..sort(compareDoses);
 
-  @override
-  void onClose() {
-    _lifecycleListener.dispose();
-    super.onClose();
-  }
+  static (String, int, int) _keyOf(TodayDoseItem dose) =>
+      (dose.docId, dose.dayIndex, dose.doseIndex);
 
-  Future<void> refreshDoses() async {
+  Future<void> toggleDoseCheck(TodayDoseItem dose) async {
+    final key = _keyOf(dose);
+    final isChecked = !dose.isChecked;
+    _unsaved[key] = isChecked;
     try {
-      final supplements = await _repository.getActiveSupplements();
-      final now = DateTime.now();
-      todayDoses.assignAll([
-        for (final entry in supplements)
-          ...dosesForDay(entry['docId'], entry['supplement'], now),
-      ]..sort(compareDoses));
-    } catch (e) {
-      log("Failed to load doses: $e");
-      Get.snackbar("Error", "Couldn't load your supplements.");
-    }
-  }
-
-  Future<void> toggleDoseCheck({
-    required String docId,
-    required int dayIndex,
-    required int doseIndex,
-  }) async {
-    final index = _indexOf(docId, dayIndex, doseIndex);
-    if (index < 0) return;
-    final isChecked = !todayDoses[index].isChecked;
-
-    // Show the change right away; offline, the write isn't confirmed until
-    // the device reconnects.
-    _setChecked(docId, dayIndex, doseIndex, isChecked);
-    try {
-      await _repository.updateTracking(
-          docId, dayIndex, "dose_$doseIndex", isChecked);
+      await tracker.supplementStore.updateTracking(
+          dose.docId, dose.dayIndex, 'dose_${dose.doseIndex}', isChecked);
     } catch (e) {
       log("Failed to update dose: $e");
-      _setChecked(docId, dayIndex, doseIndex, !isChecked);
       Get.snackbar("Error", "Couldn't update this dose. Please try again.");
+    } finally {
+      // Unless it was tapped again in the meantime.
+      if (_unsaved[key] == isChecked) _unsaved.remove(key);
     }
-  }
-
-  int _indexOf(String docId, int dayIndex, int doseIndex) =>
-      todayDoses.indexWhere((item) =>
-          item.docId == docId &&
-          item.dayIndex == dayIndex &&
-          item.doseIndex == doseIndex);
-
-  void _setChecked(String docId, int dayIndex, int doseIndex, bool isChecked) {
-    final index = _indexOf(docId, dayIndex, doseIndex);
-    if (index < 0) return;
-    todayDoses.assignAll([
-      for (int i = 0; i < todayDoses.length; i++)
-        i == index
-            ? todayDoses[i].copyWith(isChecked: isChecked)
-            : todayDoses[i],
-    ]..sort(compareDoses));
   }
 }

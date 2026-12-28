@@ -1,48 +1,16 @@
-import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
+import 'package:onelook/data/models/supplement_model.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
-import '../models/supplement_model.dart';
+import 'package:onelook/data/repository/user_collection.dart';
 
-class SupplementRepository {
-  final _firestore = FirebaseFirestore.instance;
-
-  // Adds a supplement to the user's supplement collection.
-  Future<void> addSupplement(String userId, SupplementModel supplement) async {
-    await _firestore
-        .collection('users')
-        .doc(userId)
-        .collection('supplements')
-        .add(supplement.toMap());
-  }
-
-  // Fetch only supplements that are still active (endDate >= today)
-  Future<List<Map<String, dynamic>>> getActiveSupplements() async {
-    final userId = Get.find<AuthRepository>().currentUserId;
-    if (userId == null) throw Exception("User not logged in");
-
-    final today = DateTime.now();
-    final snapshot = await _firestore
-        .collection('users')
-        .doc(userId)
-        .collection('supplements')
-        .where('endDate', isGreaterThanOrEqualTo: today.toIso8601String())
-        .get();
-
-    final supplements = <Map<String, dynamic>>[];
-    for (final doc in snapshot.docs) {
-      try {
-        supplements.add({
-          'supplement': SupplementModel.fromMap(doc.data()),
-          'docId': doc.id,
-        });
-      } catch (e) {
-        // One unreadable document shouldn't hide all the others.
-        log("Skipping supplement ${doc.id}: $e");
-      }
-    }
-    return supplements;
-  }
+class SupplementRepository extends FirestoreCollection<SupplementModel> {
+  SupplementRepository()
+      : super(
+          name: 'supplements',
+          fromMap: SupplementModel.fromMap,
+          toMap: (supplement) => supplement.toMap(),
+        );
 
   // Each update rewrites the whole tracking list, so the next one must not read
   // it until the previous one has been issued.
@@ -64,10 +32,10 @@ class SupplementRepository {
     final userId = Get.find<AuthRepository>().currentUserId;
     if (userId == null) throw Exception("User not logged in");
 
-    final docRef = _firestore
+    final docRef = FirebaseFirestore.instance
         .collection('users')
         .doc(userId)
-        .collection('supplements')
+        .collection(name)
         .doc(docId);
     final data = (await docRef.get()).data();
     if (data == null) throw Exception("Supplement $docId does not exist");

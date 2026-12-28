@@ -1,104 +1,85 @@
 import 'package:get/get.dart';
+import 'package:onelook/controllers/save_mixin.dart';
+import 'package:onelook/controllers/tracker_controller.dart';
+import 'package:onelook/data/models/activity_kind.dart';
 import 'package:onelook/data/models/activity_model.dart';
-import 'package:onelook/data/repository/activity_repository.dart';
-import 'package:onelook/data/repository/auth_repository.dart';
-import 'package:onelook/data/utils/firestore_write.dart';
 import 'package:onelook/data/utils/time_formatter.dart';
 
-class AddActivityController extends GetxController {
-  AddActivityController({ActivityRepository? repository})
-      : _repo = repository ?? ActivityRepository();
-
-  final ActivityRepository _repo;
-
-  final isSaving = false.obs;
-
-  final isReminderBeforeTimeChecked = false.obs;
-  final isReminderAfterTimeChecked = false.obs;
-
-  final selectedFormIndex = (-1).obs;
-  final selectedTimeOption = ''.obs;
-  final isCustomTimeSelected = false.obs;
-
-  final customHour = 0.obs;
-  final customMinute = 0.obs;
-
-  final durationHour = 0.obs;
-  final durationMinute = 0.obs;
-
-  final activity = [
-    {"icon": "running", "label": "Running"},
-    {"icon": "walking", "label": "Walking"},
-    {"icon": "biking", "label": "Cycling"},
-    {"icon": "fitness", "label": "Fitness"},
-    {"icon": "yoga", "label": "Yoga"},
-    {"icon": "exercise", "label": "Exercise"},
-    {"icon": "rollers", "label": "Rollers"},
-    {"icon": "breath", "label": "Breathing"},
-    {"icon": "kcal", "label": "Spa"},
-  ];
-
-  final timesOfDay = [
-    {"icon": "sunrise", "label": "Morning"},
-    {"icon": "afternoon", "label": "Afternoon"},
-    {"icon": "sunset", "label": "Evening"},
-    {"icon": "night", "label": "Night"},
-  ];
-
-  String get customTimeFormatted {
-    final h = customHour.value.toString().padLeft(2, '0');
-    final m = customMinute.value.toString().padLeft(2, '0');
-    return "$h:$m";
-  }
-
-  String get customTimeDisplay =>
-      TimeFormatter.toAmPm(customHour.value, customMinute.value);
-
-  void setCustomTime(int hour, int minute) {
-    customHour.value = hour;
-    customMinute.value = minute;
-    isCustomTimeSelected.value = true;
-    selectedTimeOption.value = "Custom";
-  }
-
-  void submitActivity() async {
-    if (isSaving.value) return;
-
-    if (selectedFormIndex.value < 0 || selectedTimeOption.value.isEmpty) {
-      Get.snackbar("Error", "Please select an activity and time.");
+/// Adds an activity, or edits [existing].
+class AddActivityController extends GetxController with SaveMixin {
+  AddActivityController({this.existing, String? initialForm}) {
+    final activity = existing;
+    if (activity == null) {
+      selectedForm.value = initialForm ?? '';
       return;
     }
+    selectedForm.value = activity.form;
+    selectedTimeOption.value = activity.timeOfDay;
+    isReminderBeforeTimeChecked.value = activity.reminderBefore;
+    isReminderAfterTimeChecked.value = activity.reminderAfter;
+    duration.value = activity.plannedDuration;
+    if (isCustomTimeSelected) customMinutes.value = activity.startMinutes;
+  }
 
-    final activitydata = ActivityModel(
-      form: activity[selectedFormIndex.value]["label"]!,
+  final ActivityModel? existing;
+  final _store = Get.find<TrackerController>().activityStore;
+
+  bool get isEditing => existing != null;
+
+  final isReminderBeforeTimeChecked = true.obs;
+  final isReminderAfterTimeChecked = true.obs;
+  final selectedForm = ''.obs;
+  final selectedTimeOption = ''.obs;
+  final customMinutes = 0.obs;
+  final duration = const Duration(minutes: 30).obs;
+
+  ActivityKind get kind => ActivityKind.of(selectedForm.value);
+
+  bool get isCustomTimeSelected =>
+      selectedTimeOption.value == ActivityModel.customTimeOption;
+
+  /// What the custom time button shows, or null when a preset is selected.
+  String? get customTimeLabel => isCustomTimeSelected
+      ? TimeFormatter.toAmPm(
+          customMinutes.value ~/ 60, customMinutes.value % 60)
+      : null;
+
+  void setCustomTime(int hour, int minute) {
+    customMinutes.value = hour * 60 + minute;
+    selectedTimeOption.value = ActivityModel.customTimeOption;
+  }
+
+  ActivityModel _build() {
+    String pad(int n) => n.toString().padLeft(2, '0');
+    final time = duration.value;
+    return ActivityModel(
+      form: selectedForm.value,
       timeOfDay: selectedTimeOption.value,
-      customTime: customTimeFormatted,
-      duration: "${durationHour.value}h ${durationMinute.value}m",
+      customTime:
+          '${pad(customMinutes.value ~/ 60)}:${pad(customMinutes.value % 60)}',
+      duration: '${time.inHours}h ${time.inMinutes % 60}m',
       reminderBefore: isReminderBeforeTimeChecked.value,
       reminderAfter: isReminderAfterTimeChecked.value,
-      createdAt: DateTime.now(),
+      createdAt: existing?.createdAt ?? DateTime.now(),
     );
+  }
 
-    isSaving.value = true;
-    try {
-      final userId = Get.find<AuthRepository>().currentUserId;
-      if (userId != null) {
-        final isSynced =
-            await confirmWrite(_repo.addActivity(userId, activitydata));
-        // closeOverlays: Get.back() would only dismiss an open snackbar.
-        if (!isClosed) Get.back(closeOverlays: true);
-        Get.snackbar(
-            "Success",
-            isSynced
-                ? "Activity added successfully"
-                : "Activity saved on this device. It will sync when you're online.");
-      } else {
-        Get.snackbar("Error", "User not authenticated");
-      }
-    } catch (e) {
-      Get.snackbar("Error", "Failed to save activity: $e");
-    } finally {
-      isSaving.value = false;
+  Future<void> submitActivity() async {
+    if (selectedForm.value.isEmpty || selectedTimeOption.value.isEmpty) {
+      Get.snackbar('Missing Info', 'Please select an activity and time.');
+      return;
+    }
+    if (duration.value == Duration.zero) {
+      Get.snackbar('Missing Info', 'Please choose how long it takes.');
+      return;
+    }
+    if (!await save(() => _store.save(existing?.id ?? '', _build()))) return;
+    isEditing ? showChangesSaved() : closeForm('Activity added successfully');
+  }
+
+  Future<void> deleteActivity() async {
+    if (await save(() => _store.delete(existing!.id))) {
+      closeForm('Activity deleted');
     }
   }
 }
