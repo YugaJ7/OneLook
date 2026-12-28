@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:onelook/data/models/activity_kind.dart';
 import 'package:onelook/data/models/activity_session.dart';
 import 'package:onelook/data/models/daily_total.dart';
+import 'package:onelook/data/models/health_metric.dart';
 import 'package:onelook/data/utils/health_analysis.dart';
+import 'package:onelook/data/utils/health_week.dart';
 import 'package:onelook/data/utils/sleep.dart';
 import 'package:onelook/data/utils/total_week.dart';
 
@@ -59,6 +62,23 @@ void main() {
     });
   });
 
+  test('sleepPerDay keeps a night together and leaves out the time awake', () {
+    final phases = sleepPerDay([
+      (from: DateTime(2026, 7, 5, 22), to: DateTime(2026, 7, 5, 23, 20)),
+      (from: DateTime(2026, 7, 5, 23, 25), to: DateTime(2026, 7, 6, 6)),
+    ]);
+    final session = sleepPerDay([
+      (from: DateTime(2026, 7, 5, 23), to: DateTime(2026, 7, 6, 7)),
+    ], awake: [
+      (from: DateTime(2026, 7, 6, 2), to: DateTime(2026, 7, 6, 2, 30)),
+      (from: DateTime(2026, 7, 6, 6, 50), to: DateTime(2026, 7, 6, 7, 10)),
+    ]);
+
+    expect(phases.single.day, DateTime(2026, 7, 6));
+    expect(phases.single.value, 475);
+    expect(session.single.value, 440);
+  });
+
   group('TotalWeek', () {
     test('adds up what several sources report for a day', () {
       final week = TotalWeek.from(
@@ -82,6 +102,12 @@ void main() {
 
       expect(_week(HealthTotal.steps, days, todayIndex: 2).average, 7000);
       expect(_week(HealthTotal.steps, days).average, 4700);
+    });
+
+    test('has no average on the first day', () {
+      final days = [300.0, null, null, null, null, null, null];
+
+      expect(_week(HealthTotal.steps, days, todayIndex: 0).average, isNull);
     });
 
     test('counts the night before today', () {
@@ -143,6 +169,34 @@ void main() {
 
       expect(insight.title, '100 active minutes');
       expect(insight.text, startsWith('50 more'));
+    });
+
+    test('do not count breathing as exercise', () {
+      final breathing = ActivitySession(
+        form: ActivityKind.breathing.label,
+        startedAt: _start,
+        elapsed: const Duration(minutes: 200),
+        calories: 0,
+      );
+
+      expect(_analysis(sessions: [breathing]).insights, isEmpty);
+    });
+
+    test('look at both blood pressure values', () {
+      List<HealthInsight> insights(double systolic, double diastolic) {
+        final day = (value: systolic, second: diastolic);
+        return HealthAnalysis(
+          totals: const {},
+          previousTotals: const {},
+          vitals: [
+            HealthWeek(HealthMetric.bloodPressure, _start, List.filled(7, day)),
+          ],
+        ).insights;
+      }
+
+      expect(insights(118, 78), isEmpty);
+      expect(insights(118, 98).single.tone, InsightTone.notice);
+      expect(insights(125, 78).single.tone, InsightTone.neutral);
     });
 
     test('mention water only when there is a goal', () {

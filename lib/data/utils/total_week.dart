@@ -43,18 +43,16 @@ class TotalWeek {
   // Today's steps would pull the average down until the evening. The night
   // before today is complete.
   List<double> get _finished {
-    final all = days.whereType<double>().toList();
-    if (kind == HealthTotal.sleep || todayIndex == null) return all;
-    final finished = [
+    final skipped = kind == HealthTotal.sleep ? null : todayIndex;
+    return [
       for (final (i, day) in days.indexed)
-        if (i != todayIndex && day != null) day,
+        if (i != skipped && day != null) day,
     ];
-    return finished.isEmpty ? all : finished;
   }
 
   int get finishedDayCount => _finished.length;
 
-  /// Per day that has data.
+  /// Per finished day that has data. Null when there is none yet.
   double? get average {
     final values = _finished;
     return values.isEmpty

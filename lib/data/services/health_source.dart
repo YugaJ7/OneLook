@@ -69,6 +69,16 @@ class DeviceHealthSource implements HealthSource {
         ]
       : const [HealthDataType.SLEEP_SESSION];
 
+  // A session lasts from going to bed to getting up. Apple Health has no
+  // sessions, only the time asleep.
+  static final _awakeTypes = GetPlatform.isIOS
+      ? const <HealthDataType>[]
+      : const [
+          HealthDataType.SLEEP_AWAKE,
+          HealthDataType.SLEEP_AWAKE_IN_BED,
+          HealthDataType.SLEEP_OUT_OF_BED,
+        ];
+
   /// The unit of each type, as a factor to the one in [HealthTotal].
   static final _totalTypes = {
     HealthDataType.STEPS: (HealthTotal.steps, 1.0),
@@ -126,7 +136,12 @@ class DeviceHealthSource implements HealthSource {
   Future<bool> canReadAll() async {
     try {
       if (!await _isAvailable()) return false;
-      return await _health.hasPermissions(_allTypes) ?? true;
+      // iOS only tells whether it has asked for everything yet.
+      if (GetPlatform.isIOS) {
+        return await _health.getRequestStatusForAuthorization(_allTypes) !=
+            HealthAuthorizationRequestStatus.shouldRequest;
+      }
+      return await _health.hasPermissions(_allTypes) ?? false;
     } catch (e) {
       log('Checking health access failed: $e');
       return false;
@@ -212,14 +227,18 @@ class DeviceHealthSource implements HealthSource {
       ];
       if (types.isEmpty) return const [];
       final points = await _health.getHealthDataFromTypes(
-        types: types,
+        types: [...types, ..._awakeTypes],
         // The first night began the evening before.
         startTime: from.subtract(const Duration(hours: 12)),
         endTime: to,
       );
-      final nights = sleepPerDay([
-        for (final p in points) (from: p.dateFrom, to: p.dateTo),
-      ]);
+      List<TimeSpan> spans({required bool isAwake}) => [
+            for (final p in points)
+              if (_awakeTypes.contains(p.type) == isAwake)
+                (from: p.dateFrom, to: p.dateTo),
+          ];
+      final nights =
+          sleepPerDay(spans(isAwake: false), awake: spans(isAwake: true));
       return nights.where((night) => !night.day.isBefore(from)).toList();
     } catch (e) {
       log('Reading sleep failed: $e');

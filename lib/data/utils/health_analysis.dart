@@ -57,6 +57,13 @@ class HealthAnalysis {
   static const _minSleep = 7 * 60;
   static const _irregularSleep = 3 * 60;
 
+  /// From here on an activity counts as moderate; breathing and yoga don't.
+  static const _moderateMet = 3;
+
+  /// The lower value of a blood pressure, in mmHg.
+  static const _usualDiastolic = (60, 80);
+  static const _highDiastolic = 90;
+
   /// Smaller changes are normal from one week to the next.
   static const _notableChange = .1;
   static const _notableHeartRateChange = 5;
@@ -116,8 +123,9 @@ class HealthAnalysis {
   }
 
   HealthInsight? _exercise() {
-    if (sessions.isEmpty) return null;
-    final minutes = sessions
+    final exercises = sessions.where((s) => s.kind.met >= _moderateMet);
+    if (exercises.isEmpty) return null;
+    final minutes = exercises
         .fold(Duration.zero, (sum, session) => sum + session.elapsed)
         .inMinutes;
     final isEnough = minutes >= activeMinutesPerWeek;
@@ -181,21 +189,48 @@ class HealthAnalysis {
     );
   }
 
+  // Watches measure heart and breath rate all day, also during exercise and
+  // sleep, so the usual range at rest says nothing about them.
+  static const _measuredAtRest = {
+    HealthMetric.bloodPressure,
+    HealthMetric.temperature,
+  };
+
+  static ReadingLevel _levelOf(HealthMetric metric, DayValue day) {
+    final level = metric.levelOf(day.value);
+    final diastolic = day.second;
+    if (metric != HealthMetric.bloodPressure || diastolic == null) return level;
+    if (diastolic > _highDiastolic) return ReadingLevel.outOfRange;
+    final (low, high) = _usualDiastolic;
+    final isUsual = diastolic >= low && diastolic <= high;
+    return level == ReadingLevel.normal && !isUsual
+        ? ReadingLevel.borderline
+        : level;
+  }
+
+  static String _rangeOf(HealthMetric metric) {
+    final (low, high) = metric.normal;
+    final range = '${formatNumber(low)} to ${formatNumber(high)}';
+    if (metric != HealthMetric.bloodPressure) return '$range ${metric.unit}';
+    final (lowest, highest) = _usualDiastolic;
+    return '$range over $lowest to $highest ${metric.unit}';
+  }
+
   HealthInsight? _outsideRange(HealthWeek week) {
     final metric = week.metric;
-    final days = week.days.nonNulls;
-    if (metric == HealthMetric.ecg || days.isEmpty) return null;
-    final outside =
-        days.where((d) => metric.levelOf(d.value) != ReadingLevel.normal);
-    if (outside.isEmpty) return null;
-    final (low, high) = metric.normal;
+    if (!_measuredAtRest.contains(metric)) return null;
+    final levels = [
+      for (final day in week.days.nonNulls) _levelOf(metric, day),
+    ];
+    final outside = levels.where((l) => l != ReadingLevel.normal).length;
+    if (outside == 0) return null;
+    final isFar = levels.contains(ReadingLevel.outOfRange);
     return HealthInsight(
-      InsightTone.notice,
-      '${metric.title} outside the usual range',
-      'On ${outside.length} of ${days.length} '
-          '${days.length == 1 ? 'day' : 'days'} your average was not between '
-          '${formatNumber(low)} and ${formatNumber(high)} ${metric.unit}. '
-          'Talk to a doctor if this continues or you feel unwell.',
+      isFar ? InsightTone.notice : InsightTone.neutral,
+      '${metric.title} ${isFar ? 'outside' : 'just outside'} the usual range',
+      'Usual at rest is ${_rangeOf(metric)}. Your average was different on '
+          '$outside of ${levels.length} ${levels.length == 1 ? 'day' : 'days'}.'
+          '${isFar ? ' Talk to a doctor if this continues or you feel unwell.' : ''}',
     );
   }
 }
