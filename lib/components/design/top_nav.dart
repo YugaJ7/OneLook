@@ -32,9 +32,8 @@ class TopNav extends StatelessWidget {
                 child: Semantics(
                   header: true,
                   child: Text(title,
-                      style:
-                          TextStyles.withColor(textcolor: AppColors.deepBlue)
-                              .headline3),
+                      style: TextStyles.withColor(textcolor: AppColors.deepBlue)
+                          .headline3),
                 ),
               ),
             ),

@@ -39,7 +39,7 @@ class ActivityOptionTile extends StatelessWidget {
                 'assets/icons/$icon.png',
                 width: 40,
                 height: 40,
-                color: selected ? AppColors.coldGrey : AppColors.violet,
+                color: selected ? AppColors.deepBlue : AppColors.violet,
               ),
             ),
           ),

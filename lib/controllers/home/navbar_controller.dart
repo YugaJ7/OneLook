@@ -1,8 +1,11 @@
-// navbar_controller.dart
 import 'package:get/get.dart';
 
 class NavbarController extends GetxController {
-  var selectedIndex = 0.obs;
+  static const homeTab = 0;
+  static const activityTab = 1;
+  static const progressTab = 2;
+
+  var selectedIndex = homeTab.obs;
 
   void changeIndex(int index) {
     selectedIndex.value = index;

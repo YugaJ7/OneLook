@@ -63,7 +63,8 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = _isInactive ? AppColors.lightGrey : AppColors.purplePlum;
+    final borderColor =
+        _isInactive ? AppColors.lightGrey : AppColors.purplePlum;
     return Semantics(
       button: true,
       enabled: onPressed != null && !isLoading,
@@ -93,7 +94,8 @@ class AppButton extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyles.buttontext1.copyWith(color: _foreground),
+                      style:
+                          TextStyles.buttontext1.copyWith(color: _foreground),
                     ),
                   ),
                   _buildIcon(),

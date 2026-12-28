@@ -45,9 +45,9 @@ class FormOptionTile extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             label,
-            style: TextStyles.buttontext2.copyWith(
-              color: selected ? AppColors.deepBlue : AppColors.darkGrey,
-            ),
+            style: TextStyles.withColor(
+              textcolor: selected ? AppColors.deepBlue : AppColors.darkGrey,
+            ).bodytext3Bold,
           ),
         ],
       ),

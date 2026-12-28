@@ -32,16 +32,15 @@ class _CustomTimeBottomSheetState extends State<CustomTimeBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-
     return Container(
-      height: height * 0.38,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      child: Column(
+      child: SafeArea(
+          child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Top Row
@@ -51,12 +50,13 @@ class _CustomTimeBottomSheetState extends State<CustomTimeBottomSheet> {
               Text("Add time",
                   style: TextStyles.withColor(textcolor: AppColors.deepBlue)
                       .headline3),
-              GestureDetector(
-                onTap: () {
+              IconButton(
+                tooltip: 'Confirm time',
+                onPressed: () {
                   widget.onConfirm(selectedHour, selectedMinute);
                   Navigator.of(context).pop();
                 },
-                child: const Icon(Icons.check,
+                icon: const Icon(Icons.check,
                     color: AppColors.deepBlue, size: 28),
               ),
             ],
@@ -71,7 +71,7 @@ class _CustomTimeBottomSheetState extends State<CustomTimeBottomSheet> {
             },
           ),
         ],
-      ),
+      )),
     );
   }
 }
