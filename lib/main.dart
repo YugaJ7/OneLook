@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:onelook/firebase_options.dart';
+import 'package:onelook/routes/settings_routes.dart';
 import 'package:onelook/screens/auth/splash.dart';
 import 'package:onelook/screens/auth/onboarding.dart';
 import 'package:onelook/screens/auth/sign_up.dart';
@@ -11,7 +12,6 @@ import 'package:onelook/screens/auth/new_pass.dart' show ConfirmScreen;
 import 'package:onelook/components/navbar/navbar.dart';
 import 'package:onelook/screens/home/add_activity.dart';
 import 'package:onelook/screens/home/add_supplement.dart';
-import 'package:onelook/screens/settings/activity_manager.dart';
 import 'binding/all_binding.dart';
 
 Future<void> main() async {
@@ -60,7 +60,7 @@ class MyApp extends StatelessWidget {
             ),
         GetPage(name: '/confirm', page: () => ConfirmScreen()),
         GetPage(name: '/navbar', page: () => Navbar(), binding: NavbarBinding()),
-        GetPage(name: '/activity_manager', page: () => ActivityManagerScreen()),
+        ...settingsRoutes,
       ],
     );
   }

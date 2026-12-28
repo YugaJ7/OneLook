@@ -1,5 +1,6 @@
 package com.example.onelook
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity: FlutterActivity()
+// Health Connect's permission screen only works from a FragmentActivity.
+class MainActivity : FlutterFragmentActivity()
