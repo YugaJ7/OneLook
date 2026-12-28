@@ -20,7 +20,8 @@ class HydrationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppTile(
         title: 'Hydration',
-        leading: Image.asset('assets/icons/drops.png', color: AppColors.violet),
+        leading: const Icon(Icons.water_drop_outlined,
+            color: AppColors.violet, size: 32),
         trailing: IconButton(
           tooltip: 'Add ${progress.plan.glassMl} ml',
           onPressed: onAdd,

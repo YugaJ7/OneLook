@@ -63,8 +63,8 @@ class _InboxTile extends StatelessWidget {
   Widget get _icon => switch (item.kind) {
         InboxKind.goal => const AppIcon('check'),
         InboxKind.dose => const AppIcon('pills', color: AppColors.violet),
-        InboxKind.water => Image.asset('assets/icons/drops.png',
-            width: 24, height: 24, color: AppColors.violet),
+        InboxKind.water => const Icon(Icons.water_drop_outlined,
+            color: AppColors.violet, size: 24),
         InboxKind.report => const AppIcon('report', color: AppColors.violet),
         InboxKind.activity => const AppIcon('steps', color: AppColors.violet),
       };

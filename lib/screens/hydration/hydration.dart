@@ -62,8 +62,8 @@ class HydrationScreen extends StatelessWidget {
             Column(
               children: [
                 const SizedBox(height: 24),
-                Image.asset('assets/icons/drops.png',
-                    width: 64, height: 64, color: AppColors.violet),
+                const Icon(Icons.water_drop_outlined,
+                    color: AppColors.violet, size: 64),
                 const SizedBox(height: 20),
                 Text(
                   'Set a daily water target and reminders to stay hydrated.',

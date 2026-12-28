@@ -39,12 +39,8 @@ class ActivityManagerScreen extends StatelessWidget {
                       ),
                       MenuRow(
                         title: 'Hydration',
-                        leading: Image.asset(
-                          'assets/icons/drops.png',
-                          width: 24,
-                          height: 24,
-                          color: AppColors.violet,
-                        ),
+                        leading: const Icon(Icons.water_drop_outlined,
+                            color: AppColors.violet, size: 24),
                         onTap: () => Get.toNamed('/hydration'),
                       ),
                       MenuRow(
