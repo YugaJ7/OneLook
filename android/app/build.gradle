@@ -10,7 +10,7 @@ plugins {
 
 android {
     namespace = "com.example.onelook"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // Required by health and flutter_local_notifications.
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
