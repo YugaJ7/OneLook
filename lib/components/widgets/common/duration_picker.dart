@@ -9,11 +9,15 @@ class DurationPicker extends StatefulWidget {
   final int initialMinute;
   final void Function(int hour, int minute) onChanged;
 
+  /// Whether this picks a time of day, where the wheels go round and round.
+  final bool isClock;
+
   const DurationPicker({
     super.key,
     required this.initialHour,
     required this.initialMinute,
     required this.onChanged,
+    this.isClock = false,
   });
 
   @override
@@ -39,6 +43,7 @@ class _DurationPickerState extends State<DurationPicker> {
                     child: Semantics(
                       label: 'Hours',
                       child: WheelPicker(
+                        loops: widget.isClock,
                         side: WheelSide.left,
                         labelPadding: const EdgeInsets.only(left: 46),
                         itemCount: 24,
@@ -55,6 +60,7 @@ class _DurationPickerState extends State<DurationPicker> {
                     child: Semantics(
                       label: 'Minutes',
                       child: WheelPicker(
+                        loops: widget.isClock,
                         side: WheelSide.right,
                         labelPadding: const EdgeInsets.only(right: 45),
                         itemCount: 60,

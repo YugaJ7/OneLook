@@ -7,10 +7,12 @@ import 'package:onelook/components/tiles/activity_progress_tile.dart';
 import 'package:onelook/components/tiles/dose_tile.dart';
 import 'package:onelook/components/tiles/goal_progress_tile.dart';
 import 'package:onelook/components/tiles/health_card.dart';
+import 'package:onelook/components/tiles/hydration_tile.dart';
 import 'package:onelook/components/widgets/dialog/task_category_dialog.dart';
 import 'package:onelook/constants/app_color.dart';
 import 'package:onelook/controllers/home/home.dart';
 import 'package:onelook/controllers/home/navbar_controller.dart';
+import 'package:onelook/controllers/hydration/hydration_controller.dart';
 import 'package:onelook/controllers/progress/progress_controller.dart';
 import 'package:onelook/data/models/health_metric.dart';
 
@@ -154,10 +156,21 @@ class HomeScreen extends StatelessWidget {
     Get.toNamed('/health_details', arguments: metric);
   }
 
+  HydrationController get _hydration =>
+      Get.isRegistered<HydrationController>()
+          ? Get.find<HydrationController>()
+          : Get.put(HydrationController());
+
   Widget _buildTasks() {
     final tracker = controller.tracker;
     final activities = tracker.todayActivities;
+    final hydration = tracker.hydration;
     final tiles = <Widget>[
+      if (hydration != null)
+        HydrationTile(
+          progress: hydration,
+          onAdd: () => _hydration.addGlass(),
+        ),
       for (final activity in activities.where((a) => !a.isDone))
         ActivityProgressTile(progress: activity),
       for (final dose in controller.todayDoses)

@@ -62,6 +62,8 @@ void main() {
     stores.health.state = HealthLink.linked;
     await openProgress(tester);
     expect(find.text('Link watch'), findsNothing);
+    expect(find.text('No readings this week. Open a chart to log one.'),
+        findsOneWidget);
   });
 
   testWidgets('renders gaps without inventing values and switches weeks',
@@ -148,6 +150,26 @@ void main() {
     expect(stores.readings.items.single.value, 36.8);
     expect(stores.readings.items.single.metric, HealthMetric.temperature);
     expect(find.text('Body Temperature details'), findsOneWidget);
+  });
+
+  testWidgets('a logged reading can be deleted', (tester) async {
+    HealthReading reading(String id, double value, DateTime at) =>
+        HealthReading(
+            id: id, metric: HealthMetric.heartRate, value: value, takenAt: at);
+    stores.readings.put('a', reading('a', 72, DateTime(2026, 7, 28, 9, 5)));
+    stores.readings.put('b', reading('b', 190, DateTime(2026, 7, 29, 9)));
+    stores.readings.put('c', reading('c', 65, DateTime(2026, 7, 20, 9)));
+    await openProgress(tester, size: const Size(400, 2400));
+    await tester.tap(find.text('Heart Rate'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your readings'), findsOneWidget);
+    expect(find.text('7/28, 09:05 AM'), findsOneWidget);
+    expect(find.text('65 BPM'), findsNothing); // Another week.
+
+    await tester.tap(find.byTooltip('Delete').first);
+    await tester.pumpAndSettle();
+    expect(find.text('190 BPM'), findsNothing);
+    expect(find.text('72 BPM'), findsOneWidget);
   });
 
   testWidgets('validates blood pressure and logs ECG pills', (tester) async {

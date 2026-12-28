@@ -116,8 +116,14 @@ const weekColumnWidth = 22.0;
 class WeekPlot extends StatelessWidget {
   final WeekAxisScale scale;
   final Widget child;
+  final String Function(double) formatTick;
 
-  const WeekPlot({super.key, required this.scale, required this.child});
+  const WeekPlot({
+    super.key,
+    required this.scale,
+    required this.child,
+    this.formatTick = formatNumber,
+  });
 
   static const _labelInset = 11.0;
 
@@ -142,7 +148,7 @@ class WeekPlot extends StatelessWidget {
                         top: weekPlotHeight * (1 - scale.fractionOf(tick)),
                         child: FractionalTranslation(
                           translation: const Offset(0, -.5),
-                          child: Text(formatNumber(tick),
+                          child: Text(formatTick(tick),
                               textScaler: labelScaler(context), style: style),
                         ),
                       ),

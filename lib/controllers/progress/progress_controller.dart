@@ -4,7 +4,9 @@ import 'package:get/get.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/data/models/goal.dart';
 import 'package:onelook/data/models/health_metric.dart';
+import 'package:onelook/data/models/health_reading.dart';
 import 'package:onelook/data/services/health_source.dart';
+import 'package:onelook/data/utils/firestore_write.dart';
 import 'package:onelook/data/utils/health_week.dart';
 import 'package:onelook/data/utils/week_label.dart';
 import 'package:onelook/data/utils/week_report.dart';
@@ -60,6 +62,27 @@ class ProgressController extends GetxController {
 
   HealthWeek week(HealthMetric metric) =>
       _tracker.healthWeek(metric, weekStart.value);
+
+  /// What the user typed in for the selected week, newest first. Readings from
+  /// Health Connect can't be changed here.
+  List<HealthReading> loggedReadings(HealthMetric metric) => _tracker
+      .loggedReadings
+      .where((r) =>
+          r.metric == metric &&
+          GoalRange.weekly.startOf(r.takenAt) == weekStart.value)
+      .toList()
+    ..sort((a, b) => b.takenAt.compareTo(a.takenAt));
+
+  Future<void> deleteReading(HealthReading reading) async {
+    // Still being saved.
+    if (reading.id.isEmpty) return;
+    try {
+      await confirmWrite(_tracker.readingStore.delete(reading.id));
+    } catch (e) {
+      log('Failed to delete reading: $e');
+      Get.snackbar('Error', "Couldn't save your changes. Please try again.");
+    }
+  }
 
   bool get hasAnyData => HealthMetric.values.any((m) => !week(m).isEmpty);
 

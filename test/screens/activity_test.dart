@@ -102,6 +102,7 @@ void main() {
     stores.sessions.put('s', session(at: now));
     await pumpApp(tester);
     expect(find.text('33%'), findsOneWidget);
+    expect(find.text('10min of 30min'), findsOneWidget);
     await openTimer(tester, 'Continue exercise');
     expect(find.text('10:00'), findsOneWidget);
     await passTime(tester, const Duration(minutes: 5));

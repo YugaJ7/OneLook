@@ -63,12 +63,17 @@ class _InboxTile extends StatelessWidget {
   Widget get _icon => switch (item.kind) {
         InboxKind.goal => const AppIcon('check'),
         InboxKind.dose => const AppIcon('pills', color: AppColors.violet),
+        InboxKind.water => const Icon(Icons.water_drop_outlined,
+            color: AppColors.violet, size: 24),
         InboxKind.report => const AppIcon('report', color: AppColors.violet),
         InboxKind.activity => const AppIcon('steps', color: AppColors.violet),
       };
 
   void _open() => goToTab(switch (item.kind) {
-        InboxKind.goal || InboxKind.dose => NavbarController.homeTab,
+        InboxKind.goal ||
+        InboxKind.dose ||
+        InboxKind.water =>
+          NavbarController.homeTab,
         InboxKind.report => NavbarController.progressTab,
         InboxKind.activity => NavbarController.activityTab,
       });

@@ -7,10 +7,12 @@ import 'package:onelook/controllers/notifications/reminder_controller.dart';
 import 'package:onelook/controllers/settings/notification_settings_controller.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/data/models/goal.dart';
+import 'package:onelook/data/models/hydration_plan.dart';
 import 'package:onelook/data/models/notification_settings.dart';
 import 'package:onelook/data/models/planned_reminder.dart';
 import 'package:onelook/data/services/notification_service.dart';
 import 'package:onelook/screens/notifications/notifications.dart';
+import 'package:onelook/screens/settings/notification_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fakes.dart';
@@ -26,9 +28,20 @@ class FakeNotificationService implements NotificationService {
     return true;
   }
 
+  bool isOnTime = false;
+  int schedules = 0;
+
   @override
-  Future<void> schedule(List<PlannedReminder> reminders) async =>
-      scheduled = reminders;
+  Future<bool> canBeOnTime() async => isOnTime;
+
+  @override
+  Future<void> requestOnTime() async => isOnTime = true;
+
+  @override
+  Future<void> schedule(List<PlannedReminder> reminders) async {
+    schedules++;
+    scheduled = reminders;
+  }
 
   @override
   Future<void> cancelAll() async {
@@ -96,6 +109,19 @@ void main() {
       expect(reopened.items, hasLength(3));
     });
 
+    testWidgets('lists a dose as soon as its first reminder came',
+        (tester) async {
+      stores.supplements.put(
+          'd',
+          supplement(
+              times: ['9:10 AM', '9:11 AM'],
+              createdAt: now,
+              reminderBefore: true));
+      await open(tester);
+      expect(find.text('Remember to take your daily dose of Vitamin D'),
+          findsOneWidget);
+    });
+
     testWidgets('says so when there is nothing', (tester) async {
       await open(tester);
       expect(find.text("You're all caught up."), findsOneWidget);
@@ -134,6 +160,46 @@ void main() {
       await run(tester);
       expect(service.scheduled, isEmpty);
       expect(service.permissionRequests, 1);
+    });
+
+    testWidgets('are left alone until something changes', (tester) async {
+      await open(tester);
+      final schedules = service.schedules;
+      tracker.steps.refresh();
+      await run(tester);
+      expect(service.schedules, schedules);
+
+      await Get.find<ReminderController>().requestOnTime();
+      await run(tester);
+      expect(service.schedules, schedules + 1);
+      expect(Get.find<ReminderController>().isOnTime.value, isTrue);
+    });
+
+    testWidgets('can be put on time from the settings', (tester) async {
+      await open(tester);
+      await tester
+          .pumpWidget(const GetMaterialApp(home: NotificationSettingsScreen()));
+      await tester.pumpAndSettle();
+      expect(find.text('On-time reminders'), findsOneWidget);
+
+      await tester.tap(find.text('Allow'));
+      await run(tester);
+      await tester.pumpAndSettle();
+
+      expect(service.isOnTime, isTrue);
+      expect(find.text('On-time reminders'), findsNothing);
+    });
+
+    testWidgets('follow the water that was drunk', (tester) async {
+      stores.hydration.put('plan', const HydrationPlan());
+      await open(tester);
+      int planned() => service.scheduled
+          .where((r) => r.category == ReminderCategory.hydration)
+          .length;
+      expect(planned(), greaterThan(0));
+      stores.hydration.put('plan', const HydrationPlan(hasReminders: false));
+      await run(tester);
+      expect(planned(), 0);
     });
 
     testWidgets('announce a reached goal once', (tester) async {

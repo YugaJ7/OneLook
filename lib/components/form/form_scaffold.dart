@@ -36,6 +36,8 @@ class FormScaffold extends StatelessWidget {
             padding: EdgeInsets.only(top: closeHeaderInset(context)),
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: Column(

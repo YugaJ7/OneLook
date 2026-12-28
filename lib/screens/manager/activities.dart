@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:onelook/components/form/activity_grid.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/data/models/activity_kind.dart';
+import 'package:onelook/data/utils/weekdays.dart';
 import 'package:onelook/screens/manager/manager_list.dart';
 
 class ActivitiesScreen extends StatelessWidget {
@@ -34,6 +35,10 @@ class ActivitiesScreen extends StatelessWidget {
           for (final activity in tracker.activities)
             ManagerTile(
               title: activity.kind.title,
+              subtitle: switch (weekdaysLabel(activity.days)) {
+                'Every day' => null,
+                final label => label,
+              },
               icon: activity.kind.icon,
               onEdit: () => Get.toNamed('/add_activity', arguments: activity),
             ),

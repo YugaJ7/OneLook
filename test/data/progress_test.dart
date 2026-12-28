@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onelook/data/models/activity_model.dart';
+import 'package:onelook/data/models/daily_total.dart';
 import 'package:onelook/data/models/goal.dart';
 import 'package:onelook/data/models/health_metric.dart';
 import 'package:onelook/data/models/health_reading.dart';
@@ -62,6 +63,28 @@ void main() {
       expect(current(GoalKind.exercise, GoalRange.weekly), 20);
       expect(current(GoalKind.exercise, GoalRange.monthly), 30);
       expect(current(GoalKind.calories, GoalRange.weekly), 100);
+    });
+
+    test('counts measured calories, but no exercise twice', () {
+      GoalProgress progress(List<DailyTotal> measured) => goalProgress(
+          goal(kind: GoalKind.calories, range: GoalRange.weekly),
+          sessions,
+          const {},
+          now,
+          measured: measured);
+      DailyTotal calories(DateTime day, double value) =>
+          DailyTotal(HealthTotal.calories, day, value);
+      final today = DateTime(now.year, now.month, now.day);
+      final before = GoalRange.weekly.startOf(now);
+      final lastWeek = DateTime(before.year, before.month, before.day - 1);
+
+      // 50 kcal a day are estimated for the exercises of two days.
+      expect(progress([calories(today, 30)]).current, 100);
+      expect(progress([calories(today, 80)]).current, 130);
+      expect(progress([calories(today, 30), calories(today, 50)]).current, 130);
+      expect(progress([calories(lastWeek, 900)]).current, 100);
+      expect(
+          progress([DailyTotal(HealthTotal.steps, today, 900)]).current, 100);
     });
 
     test('steps are unknown until they can be read', () {

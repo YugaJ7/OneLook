@@ -46,6 +46,8 @@ class ProgressScreen extends StatelessWidget {
                       showLinkWatch: !controller.isWatchLinked,
                     );
                   }),
+                  const _AnalysisTile(),
+                  const SizedBox(height: 20),
                   Obx(() => Column(
                         children: [
                           for (final metric in HealthMetric.values) ...[
@@ -99,7 +101,9 @@ class _EmptyWeekBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'No readings this week. Link your watch or log a reading.',
+            showLinkWatch
+                ? 'No readings this week. Link your watch or log a reading.'
+                : 'No readings this week. Open a chart to log one.',
             style:
                 TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext2,
           ),
@@ -111,6 +115,65 @@ class _EmptyWeekBanner extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _AnalysisTile extends StatelessWidget {
+  const _AnalysisTile();
+
+  static const _radius = BorderRadius.all(Radius.circular(10));
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        borderRadius: _radius,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.tileShadow,
+            blurRadius: 40,
+            offset: Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Material(
+        color: AppColors.white,
+        borderRadius: _radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Get.toNamed('/health_analysis'),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Weekly analysis',
+                        style:
+                            TextStyles.withColor(textcolor: AppColors.deepBlue)
+                                .headline3,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Steps, sleep, calories and what changed',
+                        style:
+                            TextStyles.withColor(textcolor: AppColors.darkGrey)
+                                .bodytext3,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const AppIcon('arrow_right', color: AppColors.deepBlue),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -3,6 +3,9 @@ import 'package:flutter/foundation.dart';
 /// User preferences for local push notifications.
 @immutable
 class NotificationSettings {
+  /// The ID that a user's settings are saved under.
+  static const documentId = 'notifications';
+
   final bool isEnabled;
   final bool generalProgress;
   final bool unfinishedActivity;

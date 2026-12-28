@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:onelook/components/design/design.dart';
 import 'package:onelook/components/style/text.dart';
 import 'package:onelook/constants/app_color.dart';
+import 'package:onelook/controllers/tracker_controller.dart';
 
 /// Asks what kind of task to add, and opens its form.
 class TaskCategoryDialog extends StatelessWidget {
@@ -13,6 +14,13 @@ class TaskCategoryDialog extends StatelessWidget {
         barrierColor: AppColors.purplePlum.withAlpha(178),
         builder: (_) => const TaskCategoryDialog(),
       );
+
+  // Until the data is there, the user may have a plan already.
+  static bool get _needsHydrationPlan {
+    if (!Get.isRegistered<TrackerController>()) return true;
+    final tracker = Get.find<TrackerController>();
+    return tracker.hasLoaded && tracker.hydrationPlan == null;
+  }
 
   @override
   Widget build(BuildContext context) => Dialog(
@@ -43,6 +51,11 @@ class TaskCategoryDialog extends StatelessWidget {
                     _buildOption('Activity', '/add_activity'),
                     const SizedBox(height: 20),
                     _buildOption('Supplement', '/add_supplement'),
+                    const SizedBox(height: 20),
+                    _buildOption(
+                      'Hydration',
+                      _needsHydrationPlan ? '/hydration_plan' : '/hydration',
+                    ),
                   ],
                 ),
               ),

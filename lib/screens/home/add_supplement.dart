@@ -5,6 +5,7 @@ import 'package:onelook/components/form/form_scaffold.dart';
 import 'package:onelook/components/form/form_section.dart';
 import 'package:onelook/components/form/reminder_fields.dart';
 import 'package:onelook/components/form/time_of_day_field.dart';
+import 'package:onelook/components/form/weekday_field.dart';
 import 'package:onelook/components/widgets/common/circle_selector.dart';
 import 'package:onelook/components/widgets/common/horizontal_options.dart';
 import 'package:onelook/components/widgets/common/form_option_tile.dart';
@@ -13,6 +14,7 @@ import 'package:onelook/components/widgets/dropdown/dropdown.dart';
 import 'package:onelook/components/widgets/textfield/text_field.dart';
 import 'package:onelook/constants/app_color.dart';
 import 'package:onelook/controllers/home/add_supplement.dart';
+import 'package:onelook/data/models/supplement_model.dart';
 import 'package:onelook/data/utils/time_parser.dart';
 
 class AddSupplementScreen extends StatelessWidget {
@@ -27,6 +29,25 @@ class AddSupplementScreen extends StatelessWidget {
         actions: _buildActions(context),
         children: [
           FormSection(title: 'Supplement Name', child: _buildName(context)),
+          FormSection(
+            title: 'Type',
+            gapBelow: 12,
+            child: Obx(() => Wrap(
+                  spacing: 12,
+                  children: [
+                    ChoicePill(
+                      label: 'Supplement',
+                      selected: !controller.isMedication.value,
+                      onTap: () => controller.isMedication.value = false,
+                    ),
+                    ChoicePill(
+                      label: 'Medication',
+                      selected: controller.isMedication.value,
+                      onTap: () => controller.isMedication.value = true,
+                    ),
+                  ],
+                )),
+          ),
           FormSection(title: 'Supplement Form', child: _buildForms()),
           FormSection(
             title: 'Dosage',
@@ -49,10 +70,25 @@ class AddSupplementScreen extends StatelessWidget {
           FormSection(
             title: 'Frequency',
             showDivider: false,
-            child: CustomDropdown(
-              label: 'Frequency',
-              options: controller.frequencyOptions,
-              selected: controller.selectedFrequency,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CustomDropdown(
+                  label: 'Frequency',
+                  options: controller.frequencyOptions,
+                  selected: controller.selectedFrequency,
+                ),
+                Obx(() => controller.selectedFrequency.value ==
+                        SupplementModel.customDays
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: WeekdayField(
+                          selected: controller.days.value,
+                          onChanged: (next) => controller.days.value = next,
+                        ),
+                      )
+                    : const SizedBox.shrink()),
+              ],
             ),
           ),
           FormSection(

@@ -7,6 +7,7 @@ import 'package:onelook/components/style/text.dart';
 import 'package:onelook/firebase_options.dart';
 import 'package:onelook/routes/account_routes.dart';
 import 'package:onelook/routes/activity_routes.dart';
+import 'package:onelook/routes/hydration_routes.dart';
 import 'package:onelook/routes/manager_routes.dart';
 import 'package:onelook/routes/progress_routes.dart';
 import 'package:onelook/routes/settings_routes.dart';
@@ -75,6 +76,7 @@ class MyApp extends StatelessWidget {
         ...managerRoutes,
         ...settingsRoutes,
         ...progressRoutes,
+        ...hydrationRoutes,
       ],
     );
   }

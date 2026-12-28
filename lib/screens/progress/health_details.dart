@@ -9,6 +9,7 @@ import 'package:onelook/controllers/progress/progress_controller.dart';
 import 'package:onelook/data/models/health_metric.dart';
 import 'package:onelook/data/utils/health_week.dart';
 import 'package:onelook/data/utils/insights.dart';
+import 'package:onelook/data/utils/time_formatter.dart';
 import 'package:onelook/data/utils/week_label.dart';
 import 'package:onelook/data/utils/week_report.dart';
 
@@ -75,6 +76,7 @@ class HealthDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   Text(insightsDisclaimer, style: grey.bodytext3),
                   const SizedBox(height: 24),
+                  _LoggedReadings(metric: metric, controller: controller),
                   AppButton(
                     label: 'Log a reading',
                     variant: AppButtonVariant.secondary,
@@ -90,6 +92,37 @@ class HealthDetailsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+class _LoggedReadings extends StatelessWidget {
+  final HealthMetric metric;
+  final ProgressController controller;
+
+  const _LoggedReadings({required this.metric, required this.controller});
+
+  static String _takenAt(DateTime at) => '${at.month}/${at.day}, '
+      '${TimeFormatter.toAmPm(at.hour, at.minute)}';
+
+  @override
+  Widget build(BuildContext context) => Obx(() {
+        final readings = controller.loggedReadings(metric);
+        if (readings.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Your readings',
+                style: TextStyles.withColor(textcolor: AppColors.deepBlue)
+                    .headline3),
+            for (final reading in readings)
+              LogEntryRow(
+                title: reading.label,
+                subtitle: _takenAt(reading.takenAt),
+                onDelete: () => controller.deleteReading(reading),
+              ),
+            const SizedBox(height: 20),
+          ],
+        );
+      });
 }
 
 class _ChartCard extends StatelessWidget {

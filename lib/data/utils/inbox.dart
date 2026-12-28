@@ -1,9 +1,10 @@
 import 'package:onelook/data/models/goal.dart';
 import 'package:onelook/data/models/today_dose_item.dart';
 import 'package:onelook/data/utils/progress.dart';
+import 'package:onelook/data/utils/reminder_planner.dart';
 import 'package:onelook/data/utils/time_parser.dart';
 
-enum InboxKind { goal, dose, report, activity }
+enum InboxKind { goal, dose, water, report, activity }
 
 class InboxItem {
   /// Changes with the day or week, so tomorrow's reminder is a new one.
@@ -19,6 +20,7 @@ List<InboxItem> buildInbox({
   required List<GoalProgress> goals,
   required List<TodayDoseItem> doses,
   required List<ActivityProgress> activities,
+  HydrationProgress? hydration,
   required bool hasLastWeekData,
   required DateTime now,
 }) {
@@ -34,12 +36,18 @@ List<InboxItem> buildInbox({
           text: 'You have achieved your ${progress.goal.title}',
         ),
     for (final dose in doses)
-      if (!dose.isChecked && (tryParseMinutesOfDay(dose.time) ?? 0) <= minutes)
+      if (!dose.isChecked && _inboxStart(dose) <= minutes)
         InboxItem(
           id: 'dose:${dose.docId}:${dose.dayIndex}:${dose.doseIndex}',
           kind: InboxKind.dose,
           text: 'Remember to take your daily dose of ${dose.name}',
         ),
+    if (hydration != null && hydration.isBehind(now))
+      InboxItem(
+        id: 'water:${day(now)}',
+        kind: InboxKind.water,
+        text: 'Drink some water. ${hydration.remainingMl} ml left for today',
+      ),
     if (hasLastWeekData)
       InboxItem(
         id: 'week:${day(week)}',
@@ -55,4 +63,12 @@ List<InboxItem> buildInbox({
               '${100 - (progress.value * 100).floor()}% left for today',
         ),
   ];
+}
+
+// With its first reminder, which opens the inbox when tapped.
+int _inboxStart(TodayDoseItem dose) {
+  final due = tryParseMinutesOfDay(dose.time) ?? 0;
+  return dose.reminderBefore == true
+      ? due - ReminderPlanner.minutesBefore
+      : due;
 }

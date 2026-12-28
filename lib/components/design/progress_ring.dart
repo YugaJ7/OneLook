@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:onelook/components/style/text.dart';
 import 'package:onelook/constants/app_color.dart';
@@ -7,12 +9,18 @@ class ProgressRing extends StatelessWidget {
   final double value;
   final double size;
 
-  const ProgressRing({super.key, required this.value, this.size = 32});
+  static const _usualSize = 32.0;
+
+  const ProgressRing({super.key, required this.value, this.size = _usualSize});
 
   @override
   Widget build(BuildContext context) {
     final progress = value.clamp(0.0, 1.0);
-    final label = '${(progress * 100).floor()}%';
+    // Neither done too early, nor untouched once the user has started.
+    final percent = (progress * 100).floor();
+    final label = '${progress > 0 ? max(1, percent) : percent}%';
+    final style =
+        TextStyles.withColor(textcolor: AppColors.deepBlue).percentage;
     return Semantics(
       label: '$label done',
       excludeSemantics: true,
@@ -33,8 +41,8 @@ class ProgressRing extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(label,
-                    style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                        .percentage),
+                    style: style.copyWith(
+                        fontSize: style.fontSize! * size / _usualSize)),
               ),
             ),
           ],

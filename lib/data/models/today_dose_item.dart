@@ -2,6 +2,7 @@ class TodayDoseItem {
   final String docId;
   final String name;
   final String form;
+  final bool isMedication;
   final String meal;
   final int amount;
   final bool? reminderBefore;
@@ -15,6 +16,7 @@ class TodayDoseItem {
     required this.docId,
     required this.name,
     required this.form,
+    this.isMedication = false,
     required this.meal,
     required this.amount,
     this.reminderBefore,
@@ -29,6 +31,7 @@ class TodayDoseItem {
         docId: docId,
         name: name,
         form: form,
+        isMedication: isMedication,
         meal: meal,
         amount: amount,
         reminderBefore: reminderBefore,

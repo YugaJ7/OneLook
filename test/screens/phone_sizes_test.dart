@@ -10,10 +10,15 @@ import 'package:onelook/controllers/home/navbar_controller.dart';
 import 'package:onelook/controllers/notifications/inbox_controller.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
+import 'package:onelook/data/models/daily_total.dart';
 import 'package:onelook/data/models/health_metric.dart';
+import 'package:onelook/data/models/hydration_plan.dart';
+import 'package:onelook/data/models/water_intake.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
+import 'package:onelook/data/services/health_source.dart';
 import 'package:onelook/routes/account_routes.dart';
 import 'package:onelook/routes/activity_routes.dart';
+import 'package:onelook/routes/hydration_routes.dart';
 import 'package:onelook/routes/manager_routes.dart';
 import 'package:onelook/routes/progress_routes.dart';
 import 'package:onelook/routes/settings_routes.dart';
@@ -41,6 +46,7 @@ void main() {
     '/change_password': null,
     '/add_supplement': null,
     '/log_reading': HealthMetric.bloodPressure,
+    '/hydration_plan': null,
   };
   final screens = <String, Object?>{
     ...forms,
@@ -55,6 +61,8 @@ void main() {
     '/edit_goal': goal(),
     '/changes_saved': null,
     '/health_details': HealthMetric.bloodPressure,
+    '/health_analysis': null,
+    '/hydration': null,
     '/watch': null,
     '/watch_help': null,
     '/activity_manager': null,
@@ -80,6 +88,15 @@ void main() {
     stores.activities.put('a', activity());
     stores.supplements.put('s', supplement());
     stores.goals.put('g', goal());
+    stores.hydration.put(HydrationPlan.documentId, const HydrationPlan());
+    stores.water.put('w', WaterIntake(amountMl: 1250, takenAt: DateTime.now()));
+    stores.health.state = HealthLink.linked;
+    stores.health.hasFullAccess = false;
+    stores.health.totals = [
+      for (final kind in HealthTotal.values)
+        for (int i = 0; i < 14; i++)
+          DailyTotal(kind, DateUtils.addDaysToDate(DateTime.now(), -i), 12345),
+    ];
     Get.put<AuthRepository>(FakeAuthRepository(), permanent: true);
     Get.put<UserController>(FakeUserController(), permanent: true);
     Get.put(stores.tracker(), permanent: true).start();
@@ -108,6 +125,7 @@ void main() {
                 () => Get.put<SignUpController>(SignUpController()))),
         ...accountRoutes,
         ...activityRoutes,
+        ...hydrationRoutes,
         ...managerRoutes,
         ...progressRoutes,
         ...settingsRoutes,

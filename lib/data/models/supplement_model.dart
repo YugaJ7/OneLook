@@ -1,10 +1,22 @@
+import 'package:onelook/data/utils/parse.dart';
+import 'package:onelook/data/utils/weekdays.dart';
+
 class SupplementModel {
+  /// The [frequency] that uses [days].
+  static const customDays = 'Certain days';
+
   final String id;
   final String name;
   final String form;
+
+  /// Prescribed, rather than a vitamin or the like.
+  final bool isMedication;
   final int dosageAmount;
   final int dosageTimes;
   final String frequency;
+
+  /// Only for [customDays], as in [DateTime.weekday].
+  final List<int> days;
   final int duration;
   final String meal;
   final List<String> timeOfDay;
@@ -18,9 +30,11 @@ class SupplementModel {
     this.id = '',
     required this.name,
     required this.form,
+    this.isMedication = false,
     required this.dosageAmount,
     required this.dosageTimes,
     required this.frequency,
+    this.days = allWeekdays,
     required this.duration,
     required this.meal,
     required this.timeOfDay,
@@ -35,9 +49,11 @@ class SupplementModel {
     return {
       'name': name,
       'form': form,
+      'isMedication': isMedication,
       'dosageAmount': dosageAmount,
       'dosageTimes': dosageTimes,
       'frequency': frequency,
+      'days': days,
       'duration': duration,
       'meal': meal,
       'timeOfDay': timeOfDay,
@@ -54,9 +70,11 @@ class SupplementModel {
       id: id,
       name: data['name'],
       form: data['form'],
+      isMedication: readBool(data['isMedication']),
       dosageAmount: data['dosageAmount'],
       dosageTimes: data['dosageTimes'],
       frequency: data['frequency'],
+      days: readWeekdays(data['days']),
       duration: data['duration'],
       meal: data['meal'],
       timeOfDay: List<String>.from(data['timeOfDay']),
