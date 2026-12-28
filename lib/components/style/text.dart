@@ -2,67 +2,40 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:onelook/constants/app_color.dart';
 
+/// Type scale of the design system. The design gives letter spacing as a
+/// percentage of the font size, which [_style] converts to logical pixels.
 class TextStyles {
-  Color? textcolor;
-  late final TextStyle headline1;
-  late final TextStyle headline2;
-  late final TextStyle headline3;
-  late final TextStyle bodytext1;
-  late final TextStyle bodytext2;
-  late final TextStyle bodytext3;
-  TextStyles.withColor({this.textcolor}) {
-    headline1 = GoogleFonts.notoSans(
-        color: textcolor,
-        fontSize: 30,
-        fontWeight: FontWeight.bold,
-        letterSpacing: .2,
-        wordSpacing: 2,
-        height: 1.30);
-    headline2 = GoogleFonts.notoSans(
-        color: textcolor,
-        fontSize: 20,
-        fontWeight: FontWeight.bold,
-        letterSpacing: 1.2,
-        height: 1.30);
-    headline3 = GoogleFonts.notoSans(
-        color: textcolor,
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
-        letterSpacing: 0,
-        wordSpacing: 2,
-        height: 1.50);
-    bodytext1 = GoogleFonts.notoSans(
-        color: textcolor,
-        fontSize: 16,
-        fontWeight: FontWeight.normal,
-        letterSpacing: 1.2,
-        //wordSpacing: 2,
-        height: 1.50);
-    bodytext2 = GoogleFonts.notoSans(
-        color: textcolor,
-        fontSize: 14,
-        fontWeight: FontWeight.normal,
-        //wordSpacing: 2,
-        height: 1.50);
-    bodytext3 = GoogleFonts.notoSans(
-        color: textcolor,
-        fontSize: 12,
-        fontWeight: FontWeight.w500,
-        //wordSpacing: 2,
-        height: 1.50);
-  }
-  static var buttontext1 = GoogleFonts.notoSans(
-      color: Colors.white,
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 1.2,
-      wordSpacing: 2,
-      height: 1.50);
-  static var buttontext2 = GoogleFonts.notoSans(
-      color: AppColors.purplePlum,
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 1.2,
-      wordSpacing: 2,
-      height: 1.50);
+  final Color? textcolor;
+
+  TextStyles.withColor({this.textcolor});
+
+  late final TextStyle headline1 =
+      _style(textcolor, 30, FontWeight.w700, spacing: .002, height: 1.3);
+  late final TextStyle headline2 =
+      _style(textcolor, 20, FontWeight.w700, height: 1.3);
+  late final TextStyle headline3 =
+      _style(textcolor, 16, FontWeight.w700, spacing: 0);
+  late final TextStyle bodytext1 = _style(textcolor, 16, FontWeight.w400);
+  late final TextStyle bodytext1Bold = _style(textcolor, 16, FontWeight.w700);
+  late final TextStyle bodytext2 = _style(textcolor, 14, FontWeight.w400);
+  late final TextStyle bodytext2Bold = _style(textcolor, 14, FontWeight.w700);
+  late final TextStyle bodytext3 = _style(textcolor, 12, FontWeight.w500);
+  late final TextStyle bodytext3Bold = _style(textcolor, 12, FontWeight.w700);
+  late final TextStyle percentage =
+      _style(textcolor, 10, FontWeight.w600, spacing: .002, height: 1);
+
+  static final TextStyle buttontext1 =
+      _style(AppColors.white, 16, FontWeight.w600);
+  static final TextStyle buttontext2 =
+      _style(AppColors.purplePlum, 12, FontWeight.w600);
+
+  static TextStyle _style(Color? color, double size, FontWeight weight,
+          {double spacing = .012, double height = 1.5}) =>
+      GoogleFonts.notoSans(
+        color: color,
+        fontSize: size,
+        fontWeight: weight,
+        letterSpacing: size * spacing,
+        height: height,
+      );
 }
