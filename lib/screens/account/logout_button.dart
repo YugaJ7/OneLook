@@ -6,10 +6,10 @@ import 'package:onelook/data/repository/auth_repository.dart';
 class LogoutButton extends StatelessWidget {
   const LogoutButton({super.key});
 
+  // UserController opens the login screen when the session ends.
   Future<void> _logout() async {
     try {
       await Get.find<AuthRepository>().logout();
-      Get.offAllNamed('/login');
     } catch (_) {
       Get.snackbar('Error', "Couldn't log out. Please try again.");
     }

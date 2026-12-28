@@ -1,6 +1,12 @@
+import 'dart:async';
+import 'dart:developer';
+
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:onelook/controllers/notifications/inbox_controller.dart';
+import 'package:onelook/controllers/notifications/reminder_controller.dart';
+import 'package:onelook/controllers/settings/notification_settings_controller.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 
 class UserController extends GetxController {
@@ -30,7 +36,7 @@ class UserController extends GetxController {
     if (user != null) {
       _userName.value = user.displayName ?? '';
       _userEmail.value = user.email ?? '';
-      _loadUserName(user.uid);
+      _loadProfile(user);
     } else {
       _userName.value = '';
       _userEmail.value = '';
@@ -41,21 +47,36 @@ class UserController extends GetxController {
 
   void _followData(User? user) {
     final tracker = Get.find<TrackerController>();
-    user == null ? tracker.stop() : tracker.start();
+    if (user != null) return tracker.start();
+    tracker.stop();
+    _endSession();
   }
 
-  Future<void> _loadUserName(String uid) async {
+  /// Also runs when Firebase ends the session, e.g. after a password reset on
+  /// another device. The next user must not see anything of this one.
+  void _endSession() {
+    unawaited(Get.find<ReminderController>().clear());
+    unawaited(Get.find<InboxController>().clear());
+    unawaited(Get.find<NotificationSettingsController>().reset());
+    Get.offAllNamed('/login');
+  }
+
+  Future<void> _loadProfile(User user) async {
     try {
-      final docSnapshot = await _firestore.collection('users').doc(uid).get();
-      if (docSnapshot.exists && docSnapshot.data() != null) {
-        final profileData =
-            docSnapshot.data()!['profile'] as Map<String, dynamic>?;
-        if (profileData != null && profileData.containsKey('name')) {
-          _userName.value = profileData['name'].toString();
-        }
+      final document = _firestore.collection('users').doc(user.uid);
+      final profile = (await document.get()).data()?['profile'];
+      // Someone else may have logged in meanwhile.
+      if (_auth.currentUser?.uid != user.uid || profile is! Map) return;
+      final name = profile['name'];
+      if (name is String && name.isNotEmpty) _userName.value = name;
+      // The address changes in Firebase Auth once the link is opened.
+      if (user.email != null && profile['email'] != user.email) {
+        await document.set({
+          'profile': {'email': user.email}
+        }, SetOptions(merge: true));
       }
     } catch (e) {
-      _userName.value = _auth.currentUser?.displayName ?? '';
+      log('Loading the profile failed: $e');
     }
   }
 }

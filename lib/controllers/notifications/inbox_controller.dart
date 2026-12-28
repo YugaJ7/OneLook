@@ -45,6 +45,17 @@ class InboxController extends GetxController {
         now: _tracker.now.value,
       ).where((item) => !_dismissed.contains(item.id)).toList();
 
+  /// Forgets what this user deleted.
+  Future<void> clear() async {
+    _dismissed.clear();
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.remove(_key);
+    } catch (e) {
+      log('Clearing deleted notifications failed: $e');
+    }
+  }
+
   Future<void> dismiss(InboxItem item) async {
     final all = [..._dismissed, item.id];
     _dismissed.assignAll(all

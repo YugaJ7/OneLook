@@ -105,7 +105,6 @@ void main() {
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     expect(auth.changes, ['logout']);
-    expect(find.text('LOGIN'), findsOneWidget);
   });
 
   testWidgets('the password rules react while typing', (tester) async {
