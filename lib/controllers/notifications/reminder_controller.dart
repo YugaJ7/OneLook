@@ -98,6 +98,10 @@ class ReminderController extends GetxController {
           for (final progress in _goals)
             if (!progress.isDone) progress.goal
         ],
+        reachedGoals: [
+          for (final progress in _goals)
+            if (progress.isDone) progress.goal
+        ],
         settings: _settings.settings.value,
         now: DateTime.now(),
       ).plan();
@@ -112,8 +116,12 @@ class ReminderController extends GetxController {
       for (final progress in _goals)
         if (progress.isDone) _keyOf(progress.goal): progress.goal
     };
-    // Goals of past periods are dropped here.
-    await preferences.setStringList(_announcedKey, reached.keys.toList());
+    // Goals of past periods are dropped here. One that was announced stays,
+    // even when its progress can't be read for a moment.
+    final current = {for (final progress in _goals) _keyOf(progress.goal)};
+    await preferences.setStringList(_announcedKey, [
+      ...{...announced.where(current.contains), ...reached.keys}
+    ]);
     for (final MapEntry(:key, :value) in reached.entries) {
       if (announced.contains(key)) continue;
       await _service.show('Goal achieved', 'You reached your ${value.title}.');
@@ -122,6 +130,6 @@ class ReminderController extends GetxController {
 
   String _keyOf(Goal goal) {
     final start = goal.range.startOf(_tracker.now.value);
-    return '${goal.id}:${start.toIso8601String()}';
+    return '${goal.id}:${goal.target}:${start.toIso8601String()}';
   }
 }
