@@ -6,6 +6,7 @@ import 'package:onelook/components/form/form_scaffold.dart';
 import 'package:onelook/components/form/form_section.dart';
 import 'package:onelook/components/form/reminder_fields.dart';
 import 'package:onelook/components/form/time_of_day_field.dart';
+import 'package:onelook/components/form/weekday_field.dart';
 import 'package:onelook/components/style/text.dart';
 import 'package:onelook/components/widgets/common/duration_picker.dart';
 import 'package:onelook/components/widgets/dialog/confirm_delete.dart';
@@ -45,6 +46,14 @@ class AddActivityScreen extends StatelessWidget {
                   onSelect: (label) =>
                       controller.selectedTimeOption.value = label,
                   onCustomTime: controller.setCustomTime,
+                )),
+          ),
+          FormSection(
+            title: 'Days',
+            gapBelow: 12,
+            child: Obx(() => WeekdayField(
+                  selected: controller.days.value,
+                  onChanged: (next) => controller.days.value = next,
                 )),
           ),
           FormSection(

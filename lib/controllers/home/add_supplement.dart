@@ -5,6 +5,7 @@ import 'package:onelook/controllers/save_mixin.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/data/models/supplement_model.dart';
 import 'package:onelook/data/utils/time_formatter.dart';
+import 'package:onelook/data/utils/weekdays.dart';
 
 /// Adds a supplement, or edits [existing].
 class AddSupplementController extends GetxController with SaveMixin {
@@ -17,9 +18,11 @@ class AddSupplementController extends GetxController with SaveMixin {
   bool get isEditing => existing != null;
 
   // Supplement Info
+  final isMedication = false.obs;
   final selectedFormIndex = 0.obs;
   final selectedDosageTimes = 1.obs;
   final selectedDosageAmount = 1.obs;
+  final days = Rx<List<int>>(allWeekdays);
 
   // Dropdown Selections
   final selectedFrequency = ''.obs;
@@ -55,7 +58,8 @@ class AddSupplementController extends GetxController with SaveMixin {
     'Everyday',
     'Weekdays',
     'Every other day',
-    'Weekends'
+    'Weekends',
+    SupplementModel.customDays,
   ];
 
   final durationOptions = [
@@ -93,11 +97,13 @@ class AddSupplementController extends GetxController with SaveMixin {
 
   void _load(SupplementModel supplement) {
     textController.text = supplement.name;
+    isMedication.value = supplement.isMedication;
     final form = supplementForms.indexOf(supplement.form);
     selectedFormIndex.value = form < 0 ? 0 : form;
     selectedDosageTimes.value = supplement.timeOfDay.length;
     selectedDosageAmount.value = supplement.dosageAmount;
     selectedFrequency.value = supplement.frequency;
+    days.value = supplement.days;
     selectedDuration.value = _daysLabel(supplement.duration);
     // An older name of the same choice.
     selectedMealOption.value =
@@ -172,23 +178,25 @@ class AddSupplementController extends GetxController with SaveMixin {
   }
 
   SupplementModel _build(String name) {
-    final days = _parseDuration(selectedDuration.value);
+    final durationDays = _parseDuration(selectedDuration.value);
     final createdAt = existing?.createdAt ?? DateTime.now();
     return SupplementModel(
       name: name,
       form: supplementForms[selectedFormIndex.value],
+      isMedication: isMedication.value,
       dosageAmount: selectedDosageAmount.value,
       dosageTimes: selectedDosageTimes.value,
       frequency: selectedFrequency.value,
-      duration: days,
+      days: days.value,
+      duration: durationDays,
       meal: selectedMealOption.value,
       timeOfDay: [for (final rx in selectedTimeOptions) rx.value],
       reminderBefore: isReminderBeforeTimeChecked.value,
       reminderAfter: isReminderAfterTimeChecked.value,
       tracking: SupplementModel.buildTracking(
-          days, selectedDosageTimes.value, _latestTracking()),
+          durationDays, selectedDosageTimes.value, _latestTracking()),
       createdAt: createdAt,
-      endDate: createdAt.add(Duration(days: days)),
+      endDate: createdAt.add(Duration(days: durationDays)),
     );
   }
 

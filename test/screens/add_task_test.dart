@@ -8,6 +8,7 @@ import 'package:onelook/controllers/home/home.dart';
 import 'package:onelook/controllers/notifications/inbox_controller.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
+import 'package:onelook/data/models/supplement_model.dart';
 import 'package:onelook/data/repository/auth_repository.dart';
 import 'package:onelook/data/utils/time_parser.dart';
 import 'package:onelook/routes/manager_routes.dart';
@@ -149,5 +150,75 @@ void main() {
     expect(find.textContaining('added successfully'), findsOneWidget);
     await tester.pump(const Duration(seconds: 20));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('activity on Mon/Wed saves days [1, 3] and editing keeps them',
+      (tester) async {
+    await open(tester, '/add_activity');
+    await tester.tap(find.text('Yoga'));
+    await tester.tap(find.text('Morning'));
+    for (final day in [
+      'Tuesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ]) {
+      await tester.tap(find.bySemanticsLabel(day));
+      await tester.pump();
+    }
+    await tester.tap(find.text('Add Activity').last);
+    await tester.pumpAndSettle(const Duration(seconds: 4));
+
+    final saved = stores.activities.items.single;
+    expect(saved.days, [1, 3]);
+
+    Get.toNamed('/add_activity', arguments: saved);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm changes'));
+    await tester.pumpAndSettle(const Duration(seconds: 4));
+
+    expect(stores.activities.items.single.days, [1, 3]);
+  });
+
+  testWidgets(
+      'medication on certain days saves isMedication and days and editing keeps them',
+      (tester) async {
+    await open(tester, '/add_supplement');
+    await tester.enterText(find.byType(TextField), 'Aspirin');
+    await tester.tap(find.text('Medication'));
+    await tester.tap(find.text('Everyday'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(SupplementModel.customDays));
+    await tester.pumpAndSettle();
+    for (final day in [
+      'Tuesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ]) {
+      await tester.tap(find.bySemanticsLabel(day));
+      await tester.pump();
+    }
+    await tester.tap(find.text('Morning'));
+    await tester.pump();
+    await tester.tap(find.text('Add Supplement').last);
+    await tester.pumpAndSettle(const Duration(seconds: 4));
+
+    final saved = stores.supplements.items.single;
+    expect(saved.isMedication, isTrue);
+    expect(saved.frequency, SupplementModel.customDays);
+    expect(saved.days, [1, 3]);
+
+    Get.toNamed('/add_supplement', arguments: saved);
+    await tester.pumpAndSettle();
+    expect(find.text('Mon, Wed'), findsOneWidget);
+    await tester.tap(find.text('Confirm changes'));
+    await tester.pumpAndSettle(const Duration(seconds: 4));
+
+    final updated = stores.supplements.items.single;
+    expect(updated.isMedication, isTrue);
+    expect(updated.days, [1, 3]);
   });
 }

@@ -4,6 +4,7 @@ import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/data/models/activity_kind.dart';
 import 'package:onelook/data/models/activity_model.dart';
 import 'package:onelook/data/utils/time_formatter.dart';
+import 'package:onelook/data/utils/weekdays.dart';
 
 /// Adds an activity, or edits [existing].
 class AddActivityController extends GetxController with SaveMixin {
@@ -18,6 +19,7 @@ class AddActivityController extends GetxController with SaveMixin {
     isReminderBeforeTimeChecked.value = activity.reminderBefore;
     isReminderAfterTimeChecked.value = activity.reminderAfter;
     duration.value = activity.plannedDuration;
+    days.value = activity.days;
     if (isCustomTimeSelected) customMinutes.value = activity.startMinutes;
   }
 
@@ -32,6 +34,7 @@ class AddActivityController extends GetxController with SaveMixin {
   final selectedTimeOption = ''.obs;
   final customMinutes = 0.obs;
   final duration = const Duration(minutes: 30).obs;
+  final days = Rx<List<int>>(allWeekdays);
 
   ActivityKind get kind => ActivityKind.of(selectedForm.value);
 
@@ -58,6 +61,7 @@ class AddActivityController extends GetxController with SaveMixin {
       customTime:
           '${pad(customMinutes.value ~/ 60)}:${pad(customMinutes.value % 60)}',
       duration: '${time.inHours}h ${time.inMinutes % 60}m',
+      days: days.value,
       reminderBefore: isReminderBeforeTimeChecked.value,
       reminderAfter: isReminderAfterTimeChecked.value,
       createdAt: existing?.createdAt ?? DateTime.now(),
