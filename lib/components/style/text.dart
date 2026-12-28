@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:onelook/constants/app_color.dart';
 
 /// Type scale of the design system. The design gives letter spacing as a
@@ -29,9 +28,12 @@ class TextStyles {
   static final TextStyle buttontext2 =
       _style(AppColors.purplePlum, 12, FontWeight.w600, height: 4 / 3);
 
+  static const fontFamily = 'NotoSans';
+
   static TextStyle _style(Color? color, double size, FontWeight weight,
           {double spacing = .012, double height = 1.5}) =>
-      GoogleFonts.notoSans(
+      TextStyle(
+        fontFamily: fontFamily,
         color: color,
         fontSize: size,
         fontWeight: weight,

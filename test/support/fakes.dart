@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:onelook/controllers/tracker_controller.dart';
 import 'package:onelook/controllers/user_controller.dart';
 import 'package:onelook/data/models/activity_model.dart';
@@ -260,7 +259,6 @@ void useScreenSize(WidgetTester tester, Size size) {
 }
 
 void setUpTestApp() {
-  GoogleFonts.config.allowRuntimeFetching = false;
   Get.testMode = true;
   SharedPreferences.setMockInitialValues({});
 }
