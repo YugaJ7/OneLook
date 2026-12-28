@@ -144,7 +144,7 @@ class AddSupplementScreen extends StatelessWidget {
         return HorizontalOptions(children: [
           for (final meal in controller.mealOptions)
             ChoicePill(
-              label: meal == 'With meal' ? 'During the meal' : meal,
+              label: meal == 'During meal' ? 'During the meal' : meal,
               selected: meal == selected,
               onTap: () => controller.selectedMealOption.value = meal,
             ),
