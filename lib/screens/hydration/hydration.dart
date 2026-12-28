@@ -163,38 +163,10 @@ class HydrationScreen extends StatelessWidget {
         ],
       );
 
-  Widget _buildDrinkRow(WaterIntake intake) => Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.lightGrey)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '${formatThousands(intake.amountMl)} ml',
-                    style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                        .bodytext2Bold,
-                  ),
-                  Text(
-                    TimeFormatter.toAmPm(
-                        intake.takenAt.hour, intake.takenAt.minute),
-                    style: TextStyles.withColor(textcolor: AppColors.darkGrey)
-                        .bodytext3,
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              tooltip: 'Delete',
-              onPressed: () => controller.remove(intake),
-              icon: const AppIcon('bin', color: AppColors.purplePlum),
-            ),
-          ],
-        ),
+  Widget _buildDrinkRow(WaterIntake intake) => LogEntryRow(
+        title: '${formatThousands(intake.amountMl)} ml',
+        subtitle:
+            TimeFormatter.toAmPm(intake.takenAt.hour, intake.takenAt.minute),
+        onDelete: () => controller.remove(intake),
       );
 }

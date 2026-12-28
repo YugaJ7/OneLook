@@ -7,6 +7,7 @@ export 'app_tile.dart';
 export 'check_circle.dart';
 export 'choice_pill.dart';
 export 'close_icon_button.dart';
+export 'log_entry_row.dart';
 export 'menu_row.dart';
 export 'numbered_row.dart';
 export 'page_insets.dart';
