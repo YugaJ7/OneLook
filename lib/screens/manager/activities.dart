@@ -33,7 +33,7 @@ class ActivitiesScreen extends StatelessWidget {
         tiles: [
           for (final activity in tracker.activities)
             ManagerTile(
-              title: activity.form,
+              title: activity.kind.title,
               icon: activity.kind.icon,
               onEdit: () => Get.toNamed('/add_activity', arguments: activity),
             ),

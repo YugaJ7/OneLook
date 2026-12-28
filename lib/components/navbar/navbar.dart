@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:onelook/components/navbar/navbar_data.dart';
@@ -9,75 +11,81 @@ class Navbar extends StatelessWidget {
 
   final NavbarController controller = Get.find();
 
+  static const _itemHeight = 72.0;
+  static const _bottomSpace = 32.0;
+
   @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    final iconContainerWidth = screenWidth / NavbarData.icons.length;
-    return Scaffold(
-      body: Obx(() => NavbarData.screens[controller.selectedIndex.value]),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: EdgeInsets.symmetric(vertical: screenWidth * 0.0025),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(32),
-              topRight: Radius.circular(32),
+  Widget build(BuildContext context) => Obx(() {
+        final selected = controller.selectedIndex.value;
+        return Scaffold(
+          // Shows in the rounded corners of the bar.
+          backgroundColor: selected == NavbarController.homeTab
+              ? AppColors.lilacPetals
+              : AppColors.white,
+          body: NavbarData.screens[selected],
+          bottomNavigationBar: _buildBar(context, selected),
+        );
+      });
+
+  Widget _buildBar(BuildContext context, int selected) => Container(
+        height: _itemHeight +
+            max(_bottomSpace, MediaQuery.paddingOf(context).bottom),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        alignment: Alignment.topCenter,
+        decoration: const BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.tileShadow,
+              blurRadius: 40,
+              offset: Offset(0, -5),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Color.fromRGBO(237, 238, 251, 0.8),
-                blurRadius: 40,
-                spreadRadius: 2,
-                offset: Offset(0, -5),
-              ),
-            ],
-          ),
-          height: screenHeight * 0.08,
+          ],
+        ),
+        child: SizedBox(
+          height: _itemHeight,
           child: Stack(
             children: [
-              Obx(() {
-                final circlePosition =
-                    (controller.selectedIndex.value * iconContainerWidth) +
-                        (iconContainerWidth / 2) -
-                        25;
-                return AnimatedPositioned(
-                  duration: Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
-                  left: circlePosition,
-                  top: screenWidth * 0.025,
-                  child: CircleAvatar(
-                    radius: 25,
-                    backgroundColor: AppColors.violetLight,
-                  ),
-                );
-              }),
+              AnimatedAlign(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+                alignment: Alignment(
+                    -1 + 2 * selected / (NavbarData.icons.length - 1), 1),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / NavbarData.icons.length,
+                  child: const CircleAvatar(
+                      radius: 20, backgroundColor: AppColors.violetLight),
+                ),
+              ),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(NavbarData.icons.length, (index) {
-                  return GestureDetector(
-                    onTap: () => controller.changeIndex(index),
-                    child: Container(
-                      width: iconContainerWidth,
-                      height: screenHeight * 0.1,
-                      alignment: Alignment.center,
-                      child: Obx(() {
-                        return Image.asset(
-                          controller.selectedIndex.value != index
-                              ? NavbarData.icons[index]
-                              : NavbarData.filledIcons[index],
-                          scale: 3.5,
-                        );
-                      }),
-                    ),
-                  );
-                }),
+                children: [
+                  for (int i = 0; i < NavbarData.icons.length; i++)
+                    Expanded(child: _buildItem(i, isSelected: i == selected)),
+                ],
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
+      );
+
+  Widget _buildItem(int index, {required bool isSelected}) => Semantics(
+        button: true,
+        selected: isSelected,
+        label: NavbarData.labels[index],
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => controller.changeIndex(index),
+          child: Container(
+            height: _itemHeight,
+            alignment: Alignment.bottomCenter,
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Image.asset(
+              (isSelected ? NavbarData.filledIcons : NavbarData.icons)[index],
+              width: 24,
+              height: 24,
+            ),
+          ),
+        ),
+      );
 }

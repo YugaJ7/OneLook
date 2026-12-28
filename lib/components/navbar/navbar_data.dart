@@ -16,6 +16,8 @@ class NavbarData {
     const SettingScreen(footer: LogoutButton()),
   ];
 
+  static const labels = ['Home', 'Activities', 'Progress', 'Settings'];
+
   // List of icons
   static final List<String> icons = [
     'assets/navbar/home.png',

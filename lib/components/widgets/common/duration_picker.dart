@@ -40,6 +40,7 @@ class _DurationPickerState extends State<DurationPicker> {
                       label: 'Hours',
                       child: WheelPicker(
                         side: WheelSide.left,
+                        labelPadding: const EdgeInsets.only(left: 46),
                         itemCount: 24,
                         labelBuilder: _label,
                         selectedIndex: _hour,
@@ -55,6 +56,7 @@ class _DurationPickerState extends State<DurationPicker> {
                       label: 'Minutes',
                       child: WheelPicker(
                         side: WheelSide.right,
+                        labelPadding: const EdgeInsets.only(right: 45),
                         itemCount: 60,
                         labelBuilder: _label,
                         selectedIndex: _minute,

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:onelook/components/design/design.dart';
 import 'package:onelook/components/style/text.dart';
@@ -30,35 +32,31 @@ class ManagerList extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.white,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             TopNav(title: title),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-                children: [
-                  Text(heading, style: styles.headline3),
-                  const SizedBox(height: 20),
-                  if (tiles.isEmpty)
-                    Text(emptyText,
-                        style:
-                            TextStyles.withColor(textcolor: AppColors.darkGrey)
-                                .bodytext2),
-                  for (final tile in tiles)
-                    Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: tile),
-                  if (suggestions != null) ...[
-                    const SizedBox(height: 28),
-                    Text('You can also try:', style: styles.headline3),
-                    const SizedBox(height: 12),
-                    suggestions!,
-                  ],
-                ],
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                        minHeight: max(0, constraints.maxHeight - 40)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _buildList(styles),
+                        if (suggestions != null) _buildSuggestions(styles),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+              padding: EdgeInsets.fromLTRB(24, 20, 24, bottomSpace(context)),
               child: AppButton(
                 label: addLabel,
                 variant: AppButtonVariant.secondary,
@@ -71,6 +69,30 @@ class ManagerList extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildList(TextStyles styles) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(heading, style: styles.headline3),
+          const SizedBox(height: 20),
+          if (tiles.isEmpty)
+            Text(emptyText,
+                style: TextStyles.withColor(textcolor: AppColors.darkGrey)
+                    .bodytext2),
+          for (final tile in tiles)
+            Padding(padding: const EdgeInsets.only(bottom: 12), child: tile),
+        ],
+      );
+
+  Widget _buildSuggestions(TextStyles styles) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 28),
+          Text('You can also try:', style: styles.headline3),
+          const SizedBox(height: 12),
+          suggestions!,
+        ],
+      );
 }
 
 /// One entry of a [ManagerList], which opens its edit form.

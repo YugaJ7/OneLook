@@ -17,8 +17,8 @@ class PlayPauseButton extends StatelessWidget {
           width: 104,
           height: 104,
           padding: const EdgeInsets.all(8),
-          decoration: const BoxDecoration(
-              shape: BoxShape.circle, color: AppColors.violetLight),
+          decoration: BoxDecoration(
+              shape: BoxShape.circle, color: AppColors.violet.withAlpha(77)),
           child: Material(
             color: AppColors.purplePlum,
             shape: const CircleBorder(),

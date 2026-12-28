@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:onelook/components/charts/week_axis.dart';
 import 'package:onelook/components/design/design.dart';
-import 'package:onelook/components/style/text.dart';
 import 'package:onelook/constants/app_color.dart';
 import 'package:onelook/data/models/health_reading.dart';
 import 'package:onelook/data/utils/health_week.dart';
@@ -14,31 +13,27 @@ class EcgWeek extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labelStyle =
-        TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext3;
     return Semantics(
       container: true,
       label: weekChartSemantics(week),
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: Column(
             children: [
-              for (int i = 0; i < 7; i++)
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppIcon(_iconName(week.days[i]), size: 24),
-                      const SizedBox(height: 12),
-                      Text(
-                        weekDayLabels[i],
-                        textAlign: TextAlign.center,
-                        style: labelStyle,
-                      ),
-                    ],
-                  ),
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (final day in week.days)
+                    SizedBox(
+                      width: weekColumnWidth,
+                      height: 24,
+                      child: OverflowBox(maxWidth: 24, child: _buildIcon(day)),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const WeekDayAxis(),
             ],
           ),
         ),
@@ -46,8 +41,10 @@ class EcgWeek extends StatelessWidget {
     );
   }
 
-  String _iconName(DayValue? day) {
-    if (day == null) return 'no_data';
-    return day.value == HealthReading.ecgNormal ? 'check' : 'alert';
+  Widget _buildIcon(DayValue? day) {
+    if (day == null) return const AppIcon('no_data');
+    return day.value == HealthReading.ecgNormal
+        ? const AppIcon('check')
+        : const AppIcon('alert', color: AppColors.alert);
   }
 }

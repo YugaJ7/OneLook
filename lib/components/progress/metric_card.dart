@@ -40,12 +40,12 @@ class MetricCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildHeader(metric),
-                const SizedBox(height: 16),
+                SizedBox(height: metric == HealthMetric.ecg ? 34 : 20),
                 MetricChart(week),
               ],
             ),
@@ -93,7 +93,7 @@ class BloodPressureLegend extends StatelessWidget {
     final style = TextStyles.withColor(textcolor: AppColors.deepBlue).bodytext3;
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 12,
+      spacing: 20,
       runSpacing: 4,
       children: [
         _LegendItem(label: 'Systolic', color: AppColors.violet, style: style),
@@ -122,7 +122,7 @@ class _LegendItem extends StatelessWidget {
           Text(label, style: style),
           const SizedBox(width: 8),
           Container(
-            width: 28,
+            width: 33,
             height: 2.5,
             decoration: BoxDecoration(
               color: color,

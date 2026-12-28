@@ -13,6 +13,7 @@ class WheelPicker extends StatefulWidget {
   final ValueChanged<int> onChanged;
   final double width;
   final WheelSide side;
+  final EdgeInsets labelPadding;
 
   const WheelPicker({
     super.key,
@@ -22,6 +23,7 @@ class WheelPicker extends StatefulWidget {
     required this.onChanged,
     this.width = 214,
     this.side = WheelSide.only,
+    this.labelPadding = EdgeInsets.zero,
   });
 
   @override
@@ -85,23 +87,54 @@ class _WheelPickerState extends State<WheelPicker> {
             ),
             ListWheelScrollView.useDelegate(
               controller: _controller,
-              itemExtent: 42,
-              diameterRatio: 2.5,
+              itemExtent: _itemExtent,
+              diameterRatio: 100,
               physics: const FixedExtentScrollPhysics(),
               onSelectedItemChanged: _select,
               childDelegate: ListWheelChildBuilderDelegate(
                 childCount: widget.itemCount,
-                builder: (_, index) => Center(child: _buildLabel(index)),
+                builder: (_, index) => _buildItem(index),
               ),
             ),
           ],
         ),
       );
 
-  Widget _buildLabel(int index) => Text(
-        widget.labelBuilder(index),
-        style: index == _index
-            ? TextStyles.withColor(textcolor: AppColors.deepBlue).headline2
-            : TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext1,
+  static const _itemExtent = 41.0;
+
+  // The selected value has more space around it than the others.
+  static const _extraSpace = 8.0;
+
+  /// Position relative to the middle of the wheel, in items.
+  double _distance(int index) =>
+      _controller.hasClients && _controller.position.haveDimensions
+          ? index - _controller.offset / _itemExtent
+          : (index - _index).toDouble();
+
+  Widget _buildItem(int index) => AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final distance = _distance(index);
+          final closeness = (1 - (distance.abs() - 1).abs()).clamp(0.0, 1.0);
+          return Transform.translate(
+            offset: Offset(0, distance.sign * closeness * _extraSpace),
+            child: Padding(
+              padding: widget.labelPadding,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(widget.labelBuilder(index),
+                      style: _styleAt(distance.abs())),
+                ),
+              ),
+            ),
+          );
+        },
       );
+
+  static TextStyle _styleAt(double distance) => switch (distance) {
+        < .5 => TextStyles.withColor(textcolor: AppColors.deepBlue).headline2,
+        < 1.5 => TextStyles.withColor(textcolor: AppColors.darkGrey).bodytext1,
+        _ => TextStyles.withColor(textcolor: AppColors.dustGrey).bodytext3,
+      };
 }

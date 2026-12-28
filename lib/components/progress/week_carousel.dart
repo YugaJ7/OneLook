@@ -62,24 +62,19 @@ class _WeekCarouselState extends State<WeekCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 52,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            for (int i = 0; i < widget.weeks.length; i++) ...[
-              _WeekPill(
-                key: _keys[i],
-                start: widget.weeks[i],
-                isSelected: _sameDay(widget.weeks[i], widget.selected),
-                onTap: () => widget.onSelect(widget.weeks[i]),
-              ),
-              if (i < widget.weeks.length - 1) const SizedBox(width: 8),
-            ],
-          ],
-        ),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          for (int i = 0; i < widget.weeks.length; i++)
+            _WeekPill(
+              key: _keys[i],
+              start: widget.weeks[i],
+              isSelected: _sameDay(widget.weeks[i], widget.selected),
+              onTap: () => widget.onSelect(widget.weeks[i]),
+            ),
+        ],
       ),
     );
   }
@@ -102,22 +97,26 @@ class _WeekPill extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      child: Material(
-        color: isSelected ? AppColors.purplePlum : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 44),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            alignment: Alignment.center,
-            child: Text(
-              isSelected ? weekTitle(start) : weekShortTitle(start),
-              style: isSelected
-                  ? TextStyles.withColor(textcolor: AppColors.white).headline2
-                  : TextStyles.withColor(textcolor: AppColors.darkGrey)
-                      .headline3,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: isSelected ? 8 : 0),
+        child: Material(
+          color: isSelected ? AppColors.purplePlum : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 44),
+              padding: EdgeInsets.symmetric(
+                  horizontal: isSelected ? 16 : 8, vertical: 8),
+              alignment: Alignment.center,
+              child: Text(
+                isSelected ? weekTitle(start) : weekShortTitle(start),
+                style: isSelected
+                    ? TextStyles.withColor(textcolor: AppColors.white).headline2
+                    : TextStyles.withColor(textcolor: AppColors.darkGrey)
+                        .headline3,
+              ),
             ),
           ),
         ),

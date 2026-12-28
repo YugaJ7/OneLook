@@ -12,18 +12,15 @@ class ReminderFields extends StatelessWidget {
   const ReminderFields({super.key, required this.before, required this.after});
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Set Reminder',
-                style: TextStyles.withColor(textcolor: AppColors.deepBlue)
-                    .headline2),
-            ReminderToggleRow(
-                label: 'Before the scheduled time', value: before),
-            ReminderToggleRow(label: 'After exceeding the time', value: after),
-          ],
-        ),
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Set Reminder',
+              style: TextStyles.withColor(textcolor: AppColors.deepBlue)
+                  .headline2),
+          const SizedBox(height: 8),
+          ReminderToggleRow(label: 'Before the scheduled time', value: before),
+          ReminderToggleRow(label: 'After exceeding the time', value: after),
+        ],
       );
 }

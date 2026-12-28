@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:onelook/components/design/app_button.dart';
 import 'package:onelook/components/design/close_icon_button.dart';
+import 'package:onelook/components/design/page_insets.dart';
 import 'package:onelook/components/style/text.dart';
 import 'package:onelook/constants/app_color.dart';
 
@@ -24,55 +25,61 @@ class ResultScreen extends StatelessWidget {
     this.details,
   });
 
+  static const _illustrationSize = 300.0;
+
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppColors.white,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-                    child: _buildContent(
-                        (constraints.maxHeight * .5).clamp(160.0, 300.0)),
-                  ),
+        body: Column(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: _buildContent(
+                      context,
+                      (constraints.maxHeight * .44)
+                          .clamp(160.0, _illustrationSize)),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-                child: AppButton(label: buttonLabel, onPressed: onPressed),
-              ),
-            ],
-          ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(24, 20, 24, bottomSpace(context)),
+              child: AppButton(label: buttonLabel, onPressed: onPressed),
+            ),
+          ],
         ),
       );
 
-  Widget _buildContent(double illustrationSize) => Column(
-        children: [
-          SizedBox(
-            height: 48,
-            child: onClose == null
-                ? null
-                : Align(
-                    alignment: Alignment.centerRight,
-                    child: CloseIconButton(onPressed: onClose),
-                  ),
+  Widget _buildContent(BuildContext context, double illustrationSize) {
+    // The illustration starts next to the close button; its corners are empty.
+    final space = details == null ? 66.0 : 36.0;
+    return Column(
+      children: [
+        SizedBox(height: topInset(context)),
+        if (onClose == null)
+          SizedBox(height: space)
+        else
+          CloseHeader(height: space, onClose: onClose),
+        ExcludeSemantics(
+          child: SvgPicture.asset(
+            'assets/illustrations/$illustration.svg',
+            height: illustrationSize,
           ),
-          ExcludeSemantics(
-            child: SvgPicture.asset(
-              'assets/illustrations/$illustration.svg',
-              height: illustrationSize,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 40, 24, 0),
+          child: Text(
             title,
             textAlign: TextAlign.center,
             style:
                 TextStyles.withColor(textcolor: AppColors.deepBlue).headline2,
           ),
-          if (details != null) ...[const SizedBox(height: 24), details!],
-        ],
-      );
+        ),
+        if (details != null)
+          Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+              child: details!),
+      ],
+    );
+  }
 }

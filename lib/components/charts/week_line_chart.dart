@@ -10,8 +10,6 @@ class WeekLineChart extends StatelessWidget {
 
   const WeekLineChart(this.week, {super.key});
 
-  static const _chartHeight = 136.0;
-
   @override
   Widget build(BuildContext context) {
     final values = <double>[
@@ -27,32 +25,11 @@ class WeekLineChart extends StatelessWidget {
       container: true,
       label: weekChartSemantics(week),
       child: ExcludeSemantics(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                WeekYAxis(scale: scale, height: _chartHeight),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: SizedBox(
-                    height: _chartHeight,
-                    child: CustomPaint(
-                      painter: _WeekLinePainter(week: week, scale: scale),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            const Row(
-              children: [
-                SizedBox(width: 32),
-                Expanded(child: WeekDayAxis()),
-              ],
-            ),
-          ],
+        child: WeekPlot(
+          scale: scale,
+          child: CustomPaint(
+            painter: _WeekLinePainter(week: week, scale: scale),
+          ),
         ),
       ),
     );
@@ -64,8 +41,6 @@ class _WeekLinePainter extends CustomPainter {
   final WeekAxisScale scale;
 
   _WeekLinePainter({required this.week, required this.scale});
-
-  static const _vPad = 8.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -138,13 +113,10 @@ class _WeekLinePainter extends CustomPainter {
     }
   }
 
-  Offset _pointAt(Size size, int dayIndex, double value) {
-    final colWidth = size.width / 7;
-    final x = colWidth * dayIndex + colWidth / 2;
-    final usableHeight = size.height - _vPad * 2;
-    final y = size.height - _vPad - scale.fractionOf(value) * usableHeight;
-    return Offset(x, y);
-  }
+  Offset _pointAt(Size size, int dayIndex, double value) => Offset(
+        weekColumnWidth / 2 + dayIndex * (size.width - weekColumnWidth) / 6,
+        size.height * (1 - scale.fractionOf(value)),
+      );
 
   @override
   bool shouldRepaint(covariant _WeekLinePainter oldDelegate) =>

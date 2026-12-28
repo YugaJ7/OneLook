@@ -15,6 +15,7 @@ class AppButton extends StatelessWidget {
   final AppButtonVariant variant;
   final AppButtonIcon icon;
   final bool isLoading;
+  final double height;
 
   const AppButton({
     super.key,
@@ -23,17 +24,14 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.primary,
     this.icon = AppButtonIcon.arrow,
     this.isLoading = false,
+    this.height = 56,
   });
 
   static const _radius = BorderRadius.all(Radius.circular(20));
-  static const _shadow = BoxShadow(
-    color: AppColors.violetLight,
-    blurRadius: 24,
-    spreadRadius: -12,
-    offset: Offset(0, 20),
-  );
+  static const _glowInset = 36.0;
 
   bool get _isPrimary => variant == AppButtonVariant.primary;
+  bool get _hasIcon => icon != AppButtonIcon.none || isLoading;
   bool get _isInactive => onPressed == null && !isLoading;
 
   Color get _foreground {
@@ -59,7 +57,7 @@ class AppButton extends StatelessWidget {
       AppButtonIcon.cancel => Icon(Icons.cancel_outlined, color: _foreground),
       AppButtonIcon.download => AppIcon('download_pdf', color: _foreground),
       AppButtonIcon.email => AppIcon('send_email', color: _foreground),
-      AppButtonIcon.none => const SizedBox.square(dimension: 24),
+      AppButtonIcon.none => const SizedBox.shrink(),
     };
   }
 
@@ -70,43 +68,66 @@ class AppButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: onPressed != null && !isLoading,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: _radius,
-          boxShadow: _isPrimary && !_isInactive ? const [_shadow] : null,
-        ),
-        child: Material(
-          color: _background,
-          shape: RoundedRectangleBorder(
-            borderRadius: _radius,
-            side: _isPrimary ? BorderSide.none : BorderSide(color: borderColor),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: isLoading ? null : onPressed,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 56),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Row(
-                children: [
-                  const SizedBox(width: 24),
-                  Expanded(
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          TextStyles.buttontext1.copyWith(color: _foreground),
-                    ),
-                  ),
-                  _buildIcon(),
-                ],
-              ),
-            ),
-          ),
-        ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        fit: StackFit.passthrough,
+        children: [
+          if (_isPrimary && !_isInactive) const _Glow(inset: _glowInset),
+          _buildButton(borderColor),
+        ],
       ),
     );
   }
+
+  Widget _buildButton(Color borderColor) => Material(
+        color: _background,
+        shape: RoundedRectangleBorder(
+          borderRadius: _radius,
+          side: _isPrimary ? BorderSide.none : BorderSide(color: borderColor),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: isLoading ? null : onPressed,
+          child: Container(
+            constraints: BoxConstraints(minHeight: height),
+            padding: EdgeInsets.symmetric(
+                horizontal: _hasIcon ? 20 : 12, vertical: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyles.buttontext1.copyWith(color: _foreground),
+                  ),
+                ),
+                if (_hasIcon) const SizedBox(width: 4),
+                _buildIcon(),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+/// The soft light under the lower edge of a primary button.
+class _Glow extends StatelessWidget {
+  final double inset;
+
+  const _Glow({required this.inset});
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+        left: inset,
+        right: inset,
+        bottom: -4,
+        height: 20,
+        child: const DecoratedBox(
+          decoration: BoxDecoration(boxShadow: [
+            BoxShadow(color: AppColors.violet, blurRadius: 29),
+          ]),
+        ),
+      );
 }

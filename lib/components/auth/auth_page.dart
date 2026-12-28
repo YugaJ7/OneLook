@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:onelook/components/design/design.dart';
 import 'package:onelook/components/style/text.dart';
 import 'package:onelook/components/widgets/common/fill_scroll_view.dart';
 import 'package:onelook/constants/app_color.dart';
@@ -11,11 +12,15 @@ class AuthPage extends StatelessWidget {
   final List<Widget> fields;
   final List<Widget> actions;
 
+  /// How far the touch area of the last action reaches below its text.
+  final double overlap;
+
   const AuthPage({
     super.key,
     required this.title,
     required this.fields,
     required this.actions,
+    this.overlap = 0,
   });
 
   @override
@@ -24,7 +29,7 @@ class AuthPage extends StatelessWidget {
         body: AutofillGroup(
           child: FillScrollView(
             top: [
-              SizedBox(height: MediaQuery.paddingOf(context).top + 36),
+              SizedBox(height: topInset(context) + 36),
               Center(
                 child: Semantics(
                   header: true,
@@ -33,6 +38,7 @@ class AuthPage extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyles.withColor(textcolor: AppColors.deepBlue)
                         .headline1,
+                    textScaler: titleScaler(context),
                   ),
                 ),
               ),
@@ -40,7 +46,10 @@ class AuthPage extends StatelessWidget {
               ...fields,
               const SizedBox(height: 32),
             ],
-            bottom: [...actions, const SizedBox(height: 40)],
+            bottom: [
+              ...actions,
+              SizedBox(height: bottomSpace(context) - overlap)
+            ],
           ),
         ),
       );
@@ -58,6 +67,9 @@ class AuthSwitch extends StatelessWidget {
       required this.label,
       required this.route});
 
+  /// The text is 18 px high, the button 48.
+  static const overlap = 15.0;
+
   @override
   Widget build(BuildContext context) => Center(
         child: Wrap(
@@ -70,6 +82,7 @@ class AuthSwitch extends StatelessWidget {
             TextButton(
               onPressed: () => Get.offNamed(route),
               style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
                   padding: const EdgeInsets.symmetric(horizontal: 4)),
               child: Text(label,
                   style: TextStyles.withColor(textcolor: AppColors.purplePlum)

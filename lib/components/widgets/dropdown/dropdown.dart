@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:onelook/constants/app_color.dart';
+import 'package:onelook/components/design/app_icon.dart';
 import 'package:onelook/components/style/text.dart';
 
 class CustomDropdown extends StatefulWidget {
@@ -43,21 +44,16 @@ class _CustomDropdownState extends State<CustomDropdown> {
               InkWell(
                 onTap: toggleDropdown,
                 borderRadius: BorderRadius.circular(14),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 46),
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(widget.selected.value,
-                          style: TextStyles.withColor(textcolor: AppColors.deepBlue).bodytext2),
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: Colors.transparent,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(Icons.keyboard_arrow_down, color: AppColors.deepBlue, size: 24),
+                      Expanded(
+                        child: Text(widget.selected.value,
+                            style: TextStyles.withColor(textcolor: AppColors.deepBlue).bodytext2),
                       ),
+                      const AppIcon('arrow_down', size: 18),
                     ],
                   ),
                 ),

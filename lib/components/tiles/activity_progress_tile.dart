@@ -15,10 +15,9 @@ class ActivityProgressTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final activity = progress.activity;
-    final planned = formatDuration(activity.plannedDuration);
     return AppTile(
-      title: activity.kind.isBreathing ? 'Breath training' : activity.form,
-      subtitle: progress.isDone ? formatDuration(progress.elapsed) : planned,
+      title: activity.kind.title,
+      subtitle: progress.isDone ? formatDuration(progress.elapsed) : null,
       leading: Image.asset('assets/icons/${activity.kind.icon}.png',
           color: AppColors.violet),
       trailing: progress.isStarted && !progress.isDone
@@ -27,7 +26,7 @@ class ActivityProgressTile extends StatelessWidget {
               checked: progress.isDone,
               semanticLabel: '${activity.form} done',
             ),
-      footer: progress.isDone
+      action: progress.isDone
           ? null
           : AppSmallButton(
               label:
