@@ -4,6 +4,7 @@ import 'package:onelook/data/models/goal.dart';
 import 'package:onelook/data/models/health_metric.dart';
 import 'package:onelook/data/models/health_reading.dart';
 import 'package:onelook/data/utils/health_week.dart';
+import 'package:onelook/data/utils/number_label.dart';
 import 'package:onelook/data/utils/progress.dart';
 
 import '../support/fakes.dart';

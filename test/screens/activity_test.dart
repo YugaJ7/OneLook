@@ -118,7 +118,8 @@ void main() {
     expect(find.text('Breathe in'), findsOneWidget);
     await tester.tap(find.byTooltip('Forward 10 seconds'));
     await passTime(tester, const Duration(seconds: 5));
-    expect(find.text('00:15'), findsNWidgets(2));
+    expect(find.text('00:15'), findsOneWidget);
+    expect(find.text('0:15'), findsOneWidget);
     expect(find.text('Breathe out'), findsOneWidget);
 
     await passTime(tester, const Duration(minutes: 9));
