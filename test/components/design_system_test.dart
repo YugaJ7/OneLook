@@ -75,6 +75,15 @@ void main() {
     expect(values, [true, false]);
   });
 
+  testWidgets('ProgressRing shows the first bit of progress', (tester) async {
+    await _pump(
+        tester,
+        const Column(
+            children: [ProgressRing(value: 0), ProgressRing(value: .002)]));
+    expect(find.text('0%'), findsOneWidget);
+    expect(find.text('1%'), findsOneWidget);
+  });
+
   testWidgets('ProgressRing never claims 100% early and clamps',
       (tester) async {
     await _pump(

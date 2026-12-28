@@ -12,12 +12,19 @@ class ActivityProgressTile extends StatelessWidget {
 
   void _start() => Get.toNamed('/timer', arguments: progress.activity.form);
 
+  String? get _timeSpent {
+    if (!progress.isStarted) return null;
+    final spent = formatDuration(progress.elapsed);
+    if (progress.isDone) return spent;
+    return '$spent of ${formatDuration(progress.activity.plannedDuration)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final activity = progress.activity;
     return AppTile(
       title: activity.kind.title,
-      subtitle: progress.isDone ? formatDuration(progress.elapsed) : null,
+      subtitle: _timeSpent,
       leading: Image.asset('assets/icons/${activity.kind.icon}.png',
           color: AppColors.violet),
       trailing: progress.isStarted && !progress.isDone
