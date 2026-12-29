@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:onelook/components/design/design.dart';
-import 'package:onelook/constants/app_links.dart';
 import 'package:onelook/controllers/settings/notification_settings_controller.dart';
 import 'package:onelook/data/repository/notification_settings_repository.dart';
 import 'package:onelook/routes/settings_routes.dart';
@@ -59,11 +58,8 @@ void main() {
       Get.back();
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Contact Us'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ContactUsScreen), findsOneWidget);
-      expect(find.text(AppLinks.contactEmail), findsOneWidget);
-      expect(find.text(AppLinks.contactPhone), findsOneWidget);
+      // Hidden until there are real contact details.
+      expect(find.text('Contact Us'), findsNothing);
     });
 
     testWidgets('Activity Manager rows navigate to expected routes',

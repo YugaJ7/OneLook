@@ -66,7 +66,6 @@ void main() {
     '/watch': null,
     '/watch_help': null,
     '/activity_manager': null,
-    '/contact_us': null,
     '/notification_settings': null,
     '/notification_settings/todo': null,
   };

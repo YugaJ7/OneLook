@@ -78,15 +78,16 @@ class SettingScreen extends StatelessWidget {
                         trailing: const AppIcon('link'),
                         onTap: () => _openExternalLink(AppLinks.support),
                       ),
-                      MenuRow(
-                        title: 'Contact Us',
-                        leading: Image.asset(
-                          'assets/settings/contact.png',
-                          width: 24,
-                          height: 24,
-                        ),
-                        onTap: () => Get.toNamed('/contact_us'),
-                      ),
+                      // TODO: Show again once AppLinks has the real contact details.
+                      // MenuRow(
+                      //   title: 'Contact Us',
+                      //   leading: Image.asset(
+                      //     'assets/settings/contact.png',
+                      //     width: 24,
+                      //     height: 24,
+                      //   ),
+                      //   onTap: () => Get.toNamed('/contact_us'),
+                      // ),
                       MenuRow(
                         title: 'Privacy Policy',
                         leading: Image.asset(

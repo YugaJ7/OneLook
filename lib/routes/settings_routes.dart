@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:onelook/controllers/settings/notification_settings_controller.dart';
 import 'package:onelook/screens/settings/activity_manager.dart';
-import 'package:onelook/screens/settings/contact_us.dart';
+// import 'package:onelook/screens/settings/contact_us.dart';
 import 'package:onelook/screens/settings/notification_group.dart';
 import 'package:onelook/screens/settings/notification_settings.dart';
 
@@ -16,10 +16,11 @@ final List<GetPage> settingsRoutes = [
     name: '/activity_manager',
     page: () => const ActivityManagerScreen(),
   ),
-  GetPage(
-    name: '/contact_us',
-    page: () => const ContactUsScreen(),
-  ),
+  // TODO: Restore together with the row in Settings.
+  // GetPage(
+  //   name: '/contact_us',
+  //   page: () => const ContactUsScreen(),
+  // ),
   GetPage(
     name: '/notification_settings',
     page: () => const NotificationSettingsScreen(),
